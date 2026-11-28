@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "db:seed": "prisma db seed",
     "lint": "eslint"
   },
   "dependencies": {
@@ -25,6 +26,7 @@
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",
     "sass": "^1.108.2",
+    "server-only": "^0.0.1",
     "sharp": "^0.35.5",
     "zod": "^4.6.7"
   },
@@ -40,6 +42,7 @@
     "postcss": "^8.5.34",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "allowScripts": {

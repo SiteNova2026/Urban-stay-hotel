@@ -1,0 +1,44 @@
+{
+    "rooms": [
+        {
+            "name": "Single Room",
+            "maxOccupancy": 1,
+            "totalRooms": 5,
+            "priceForOne": 2000,
+            "priceForTwo": null,
+            "priceForThree": null,
+            "extraPersonCharge": 0,
+            "description": "Comfortable room suitable for one guest."
+        },
+        {
+            "name": "Double Room",
+            "maxOccupancy": 2,
+            "totalRooms": 18,
+            "priceForOne": 2500,
+            "priceForTwo": 2800,
+            "priceForThree": null,
+            "extraPersonCharge": 0,
+            "description": "Comfortable room suitable for one or two guests."
+        },
+        {
+            "name": "Deluxe Room",
+            "maxOccupancy": 3,
+            "totalRooms": 2,
+            "priceForOne": 3000,
+            "priceForTwo": 3500,
+            "priceForThree": 4250,
+            "extraPersonCharge": 750,
+            "description": "Spacious deluxe room with an additional guest option."
+        },
+        {
+            "name": "Suite Room",
+            "maxOccupancy": 3,
+            "totalRooms": 2,
+            "priceForOne": 4500,
+            "priceForTwo": 4500,
+            "priceForThree": 5000,
+            "extraPersonCharge": 0,
+            "description": "Premium suite suitable for up to three guests."
+        }
+    ]
+}
