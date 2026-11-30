@@ -20,5 +20,10 @@ export const createRoomSchema = z.object({
     isActive: z.boolean().default(true),
 });
 
-export const updateRoomSchema = createRoomSchema.partial();
+export const updateRoomSchema = createRoomSchema.partial().refine(
+    (data)=>Object.keys(data).length > 0,
+    {
+        message: "At least one field is required to update",
+    }
+);
 
