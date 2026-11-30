@@ -11,7 +11,7 @@ class RoomController{
     async getAllRoom(){
         return roomService.getAllRooms();
     }
-    async getAllRoomById(id:string){
+    async getRoomById(id:string){
         return roomService.getAllRoomsByID(id)
     }
     async createRoom(data: CreateRoomInput){
@@ -22,7 +22,7 @@ class RoomController{
         return roomService.updateRooms(id,data);
     }
 
-    async delteRoom(id: string) {
+    async deleteRoom(id: string) {
         return roomService.deleteRooms(id);
     }
 
