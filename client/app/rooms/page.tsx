@@ -1,10 +1,17 @@
+import Header from "@/components/layout/header";
+import BookingSearch from "@/components/room/BookingSearch";
+import RoomListing from "@/components/room/RoomListing";
+import "../styles/rooms.scss";
 
 
 export default function RoomsPage() {
     return (
-        <div>
-            <h1>Our Rooms</h1>
-            <p>Explore our available rooms.</p>
-        </div>
+        <>
+        <Header />
+        <main className="rooms-section" aria-label="Rooms page">
+            <BookingSearch />
+            <RoomListing />
+        </main>
+        </>
     );
 }

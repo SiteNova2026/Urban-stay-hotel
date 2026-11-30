@@ -1,4 +1,8 @@
 {
+    "filters": {
+        "minPrice": 2000,
+        "maxPrice": 5000
+    },
     "rooms": [
         {
             "name": "Single Room",
@@ -8,7 +12,9 @@
             "priceForTwo": null,
             "priceForThree": null,
             "extraPersonCharge": 0,
-            "description": "Comfortable room suitable for one guest."
+            "description": "Cozy and comfortable room suitable for solo travelers.",
+            "image": "/images/bed-2.jpg",
+            "amenities": ["WiFi", "AC", "TV", "Breakfast"]
         },
         {
             "name": "Double Room",
@@ -18,7 +24,9 @@
             "priceForTwo": 2800,
             "priceForThree": null,
             "extraPersonCharge": 0,
-            "description": "Comfortable room suitable for one or two guests."
+            "description": "Spacious room ideal for couples or twin guests.",
+            "image": "/images/bed-4.jpg",
+            "amenities": ["WiFi", "AC", "TV", "Breakfast"]
         },
         {
             "name": "Deluxe Room",
@@ -28,7 +36,9 @@
             "priceForTwo": 3500,
             "priceForThree": 4250,
             "extraPersonCharge": 750,
-            "description": "Spacious deluxe room with an additional guest option."
+            "description": "Extra space with premium amenities and comfort.",
+            "image": "/images/bed-5.jpg",
+            "amenities": ["WiFi", "AC", "TV", "Breakfast"]
         },
         {
             "name": "Suite Room",
@@ -38,7 +48,9 @@
             "priceForTwo": 4500,
             "priceForThree": 5000,
             "extraPersonCharge": 0,
-            "description": "Premium suite suitable for up to three guests."
+            "description": "Luxury suite with separate living and premium comfort.",
+            "image": "/images/room-1.jpg",
+            "amenities": ["WiFi", "AC", "TV", "Breakfast"]
         }
     ]
 }

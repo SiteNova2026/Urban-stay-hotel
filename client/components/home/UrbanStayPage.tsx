@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import contact from "../../utils/json/contact.json";
+import Header from "../layout/header";
 
 export default function UrbanStayPage() {
   const [year, setYear] = useState("");
@@ -75,39 +76,8 @@ export default function UrbanStayPage() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="utility-bar">
-          <div className="header-inner utility-inner">
-            <p className="address">{contact.address}</p>
-            <div className="contact-links">
-              <a href={contact.phoneUrl}>{contact.phone}</a>
-              <a href={contact.whatsappUrl}>WhatsApp</a>
-              <span>{contact.support}</span>
-            </div>
-          </div>
-        </div>
 
-        <div className="navigation-bar">
-          <div className="header-inner navigation-inner">
-            <a className="brand" href="#home" aria-label="Urban Stay home">
-              <img src="/images/logo.jpg" alt="Urban Stay" />
-            </a>
-            <button className="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
-            <nav className="site-nav" id="primary-navigation" aria-label="Main navigation">
-              <ul className="nav-links">
-                <li><a href="#home">Home</a></li>
-                <li><a href="#about">About</a></li>
-                <li><Link href="/rooms">Rooms</Link></li>
-                <li><a href="#facilities">Facilities</a></li>
-                <li><a href="#gallery">Gallery</a></li>
-                <li><a href="#contact">Contact</a></li>
-              </ul>
-            </nav>
-            <a className="book-button" href="#contact">Book now</a>
-          </div>
-        </div>
-      </header>
-
+      <Header />
       <main>
         <section className="entrance" id="home" aria-labelledby="entrance-title">
           <div className="entrance-inner">

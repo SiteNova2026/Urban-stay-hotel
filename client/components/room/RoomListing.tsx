@@ -1,0 +1,155 @@
+"use client";
+
+import contact from "../../utils/json/contact.json";
+import roomData from "../../utils/json/room.data.json";
+import { useMemo, useState } from "react";
+
+const minimumPrice = roomData.filters.minPrice;
+const maximumPrice = roomData.filters.maxPrice;
+
+export default function RoomListing() {
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [maxPrice, setMaxPrice] = useState(maximumPrice);
+  const [sortBy, setSortBy] = useState("recommended");
+
+  const toggleType = (name: string) => {
+    setSelectedTypes((current) =>
+      current.includes(name)
+        ? current.filter((roomName) => roomName !== name)
+        : [...current, name],
+    );
+  };
+
+  const rooms = useMemo(() => {
+    const filtered = roomData.rooms.filter((room) => {
+      const matchesType = selectedTypes.length === 0 || selectedTypes.includes(room.name);
+      return matchesType && room.priceForOne <= maxPrice;
+    });
+
+    if (sortBy === "price-low") return [...filtered].sort((a, b) => a.priceForOne - b.priceForOne);
+    if (sortBy === "price-high") return [...filtered].sort((a, b) => b.priceForOne - a.priceForOne);
+    return filtered;
+  }, [maxPrice, selectedTypes, sortBy]);
+
+  return (
+    <>
+      <section className="rooms-listing" aria-labelledby="rooms-title">
+        <div className="rooms-listing-inner">
+          <div className="rooms-listing-heading">
+            <h1 id="rooms-title">Our Rooms</h1>
+            <p>Find the perfect room for your stay</p>
+          </div>
+
+          <div className="rooms-catalog">
+            <aside className="rooms-filters" aria-label="Room filters">
+              <fieldset>
+                <legend>Room Type</legend>
+                {roomData.rooms.map((room) => (
+                  <label key={room.name}>
+                    <input
+                      type="checkbox"
+                      checked={selectedTypes.includes(room.name)}
+                      onChange={() => toggleType(room.name)}
+                    />
+                    <span>{room.name}</span>
+                  </label>
+                ))}
+              </fieldset>
+
+              <fieldset>
+                <legend>Max Price / Night</legend>
+                <output>Up to &#8377;{maxPrice.toLocaleString("en-IN")}</output>
+                <input
+                  className="rooms-price-range"
+                  type="range"
+                  min={minimumPrice}
+                  max={maximumPrice}
+                  step="500"
+                  value={maxPrice}
+                  onChange={(event) => setMaxPrice(Number(event.target.value))}
+                  aria-label="Maximum price per night"
+                />
+              </fieldset>
+
+              <fieldset>
+                <legend>Sort By</legend>
+                <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+                  <option value="recommended">Recommended</option>
+                  <option value="price-low">Price: Low to High</option>
+                  <option value="price-high">Price: High to Low</option>
+                </select>
+              </fieldset>
+            </aside>
+
+            <div className="rooms-grid" aria-live="polite">
+              {rooms.map((room) => (
+                <article className="room-card" key={room.name}>
+                  <div className="room-card-image">
+                    <img src={room.image} alt={`${room.name} at Urban Stay`} />
+                  </div>
+                  <div className="room-card-content">
+                    <h2>{room.name}</h2>
+                    <p className="room-card-meta">
+                      <span className="room-card-person" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3" /><path d="M6 20v-2a6 6 0 0 1 12 0v2" /></svg>
+                      </span>
+                      Max {room.maxOccupancy} <span>&middot;</span> {room.totalRooms} on
+                    </p>
+                    <p className="room-card-description">{room.description}</p>
+                    <p className="room-card-wifi">
+                      {room.amenities.map((amenity, index) => (
+                        <span key={amenity}>{index > 0 ? " · " : ""}{amenity}</span>
+                      ))}
+                    </p>
+                    <p className="room-card-price"><strong>&#8377;{room.priceForOne.toLocaleString("en-IN")}</strong> <span>/night</span></p>
+                    <p className="room-card-availability">{room.totalRooms} Rooms Available</p>
+                    <a className="room-card-button" href="/book-now">Book Now</a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div className="rooms-benefits" aria-label="Booking benefits">
+            <span>Best Price Guaranteed</span>
+            <span>Free Cancellation up to 24 hours</span>
+            <span>No Hidden Charges</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="rooms-amenities" aria-label="Hotel amenities">
+        <div className="rooms-amenities-inner">
+          <h2>Amenities</h2>
+          <ul>
+            <li>Free Wifi</li>
+            <li>Air conditioning</li>
+            <li>24-hour front desk</li>
+            <li>Hot water</li>
+            <li>Parking</li>
+            <li>Daily housekeeping</li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="rooms-about" aria-label="About Urban Stay">
+        <div className="rooms-about-inner">
+          <h2>About Us</h2>
+          <p>Urban Stay offers clean, comfortable rooms at honest prices. <a href="/">Read your hotel story here.</a></p>
+        </div>
+      </section>
+
+      <section className="rooms-contact" aria-label="Contact and policies">
+        <div className="rooms-contact-inner">
+          <h2>Contact &amp; Policies</h2>
+          <p>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z" /></svg>
+            <a href={contact.phoneUrl}>+91 {contact.phone.replace("0452 ", "")}</a>
+            <span> &middot; (Add address, email and map link)</span>
+          </p>
+          <p>Policies: <strong>Check-in</strong> from 12:00 PM. <strong>Check-out</strong> by 11:00 AM. <strong>Valid photo ID</strong> is required. <strong>Children under 12 stay free</strong>. Extra guest charges apply per room.</p>
+        </div>
+      </section>
+    </>
+  );
+}
