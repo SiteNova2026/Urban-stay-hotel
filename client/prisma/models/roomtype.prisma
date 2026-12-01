@@ -13,11 +13,31 @@ model RoomType {
   extraPersonCharge Decimal @default(0) @map("extra_person_charge") @db.Decimal(10, 2)
 
   description String? @db.Text
+  amenities   String[] @default([])
   isActive    Boolean @default(true) @map("is_active")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
   rooms     Room[]
+  bookingRooms BookingRoom[]
+  images       RoomImage[]
+
 
   @@map("room_types")
+}
+
+model RoomImage {
+  id         String   @id @default(uuid()) @db.Uuid
+  roomTypeId String   @map("room_type_id") @db.Uuid
+
+  imageUrl  String  @map("image_url") @db.Text
+  isPrimary Boolean @default(false) @map("is_primary")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  roomType RoomType @relation(fields: [roomTypeId], references: [id], onDelete: Cascade)
+
+  @@index([roomTypeId])
+  @@map("room_images")
 }

@@ -4,21 +4,17 @@ import contact from "../../utils/json/contact.json";
 import roomData from "../../utils/json/room.data.json";
 import { roomListing } from "../../utils/api/bookingapi";
 import { useEffect, useMemo, useState } from "react";
+import { ApiRoom } from "../../modules/room/room.types";
+
 
 const defaultMinimumPrice = roomData.filters.minPrice;
 const defaultMaximumPrice = roomData.filters.maxPrice;
 
-type ApiRoom = {
-  id: string;
-  name: string;
-  maxOccupancy: number;
-  totalRooms: number;
-  priceForOne: number | string;
-  description: string | null;
-};
-
-type Room = Omit<ApiRoom, "priceForOne"> & {
+type Room = Omit<ApiRoom, "priceForOne" | "priceForTwo" | "priceForThree" | "extraPersonCharge"> & {
   priceForOne: number;
+  priceForTwo: number | null;
+  priceForThree: number | null;
+  extraPersonCharge: number;
   image: string;
   amenities: string[];
 };
@@ -32,13 +28,15 @@ export default function RoomListing() {
   useEffect(() => {
     const fetchRooms = async () => {
       try {
-        const response = await roomListing();
-        const apiRooms: ApiRoom[] = response?.data ?? [];
+        const apiRooms: ApiRoom[] = await roomListing();
         const rooms = apiRooms.map((room) => {
           const presentation = roomData.rooms.find((item) => item.name === room.name);
           return {
             ...room,
             priceForOne: Number(room.priceForOne),
+            priceForTwo: room.priceForTwo === null ? null : Number(room.priceForTwo),
+            priceForThree: room.priceForThree === null ? null : Number(room.priceForThree),
+            extraPersonCharge: Number(room.extraPersonCharge),
             image: presentation?.image ?? "/images/bed-2.jpg",
             amenities: presentation?.amenities ?? [],
           };

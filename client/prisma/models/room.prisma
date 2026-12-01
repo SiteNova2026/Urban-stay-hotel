@@ -10,7 +10,8 @@ model Room {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   roomType RoomType @relation(fields: [roomTypeId], references: [id])
-
+  bookingAssignments BookingRoom[] @relation("AssignedRoom")
+  
   @@index([roomTypeId])
   @@map("rooms")
 }
