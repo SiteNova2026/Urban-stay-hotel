@@ -56,7 +56,6 @@
       border: 0;
       background: transparent;
       color: var(--ink);
-      font: inherit;
       font-size: var(--font16);
       font-weight: 700;
       outline: none;
@@ -929,8 +928,7 @@
     outline: none;
     background: transparent;
     color: #111827;
-    font: inherit;
-    font-size: var(--font13);
+    font-size: var(--font12);
     margin-bottom: 4px;
   }
 
@@ -995,15 +993,6 @@
   }
 }
 
-.booking-warning {
-  margin-top: 12px;
-  padding: 10px;
-  border-radius: 6px;
-  background: #fdecec;
-  color: #b42318;
-  font-size: var(--font11);
-}
-
 .price-summary {
   padding: 12px;
   border: 1px solid #e5e7eb;
@@ -1040,6 +1029,10 @@
 
   .continue-btn {
     flex: 1;
+  }
+
+  .previous-btn {
+    flex: none;
   }
 }
 
@@ -1098,7 +1091,38 @@
   }
 }
 
-/* Mobile Responsive */
+/* Booking Responsive */
+
+@media (max-width: 980px) {
+  .booking-page {
+    padding-inline: 12px;
+  }
+
+  .booking-container {
+    padding-inline: 20px;
+  }
+
+  .booking-heading {
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+
+  .room-overview {
+    align-items: stretch;
+  }
+
+  .room-image {
+    flex-basis: 38%;
+  }
+
+  .room-details {
+    gap: 8px;
+  }
+
+  .booking-bottom {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 0.9fr);
+  }
+}
 
 @media (max-width: 700px) {
   .booking-page {
@@ -1149,6 +1173,75 @@
   .booking-steps {
     margin: 20px 0;
   }
+
+  .booking-bottom,
+  .payment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-actions {
+    flex-direction: column-reverse;
+  }
+
+  .booking-actions button {
+    width: 100%;
+  }
+
+  .next-step {
+    width: 100%;
+  }
+
+  .review-card {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .booking-page {
+    padding-inline: 0;
+  }
+
+  .booking-container {
+    padding-inline: 12px;
+  }
+
+  .booking-heading {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+
+  .room-details {
+    grid-template-columns: 1fr;
+  }
+
+  .room-details div {
+    min-height: 58px;
+  }
+
+  .amenities {
+    gap: 5px;
+  }
+
+  .amenities span {
+    max-width: 100%;
+  }
+
+  .guest-box {
+    padding-inline: 10px;
+  }
+
+  .payment-option {
+    padding-inline: 10px;
+  }
+
+  .payment-option span {
+    display: none;
+  }
+
+  .review-details div,
+  .confirmation-card > div {
+    align-items: flex-start;
+  }
 }
 
 .box {
@@ -1168,7 +1261,6 @@
 .box textarea {
   border: 0;
   width: 100%;
-  font: inherit;
   font-weight: 500;
   background: none;
   outline: 0;
@@ -1176,32 +1268,6 @@
 }
 
 .box small {
-  color: var(--mute);
-  font-size: var(--font11);
-}
-
-.gsw {
-  display: flex !important;
-  gap: 10px !important;
-  align-items: flex-start;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px 14px;
-  margin-bottom: 12px;
-  cursor: pointer;
-  font-size: var(--font13);
-}
-
-.gsw input {
-  accent-color: var(--navy);
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  flex: none;
-}
-
-.gsw small {
-  display: block;
   color: var(--mute);
   font-size: var(--font11);
 }
@@ -1228,8 +1294,7 @@
     outline: 0;
     background: transparent;
     color: #111827;
-    font: inherit;
-    font-size: var(--font13);
+    font-size: var(--font12);
   }
 
   textarea {
@@ -1369,7 +1434,6 @@
     border: 1px solid #e5e7eb;
     border-radius: 6px;
     outline: none;
-    font: inherit;
 
     &:focus {
       border-color: #e0a93b;
@@ -1384,6 +1448,7 @@
     color: #0f1a2e;
     font-weight: 600;
     cursor: pointer;
+    border: none;
 
     &:hover {
       background: #c9921f;
@@ -1633,12 +1698,6 @@
 .continue-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.booking-actions {
-  .previous-btn {
-    flex: none;
-  }
 }
 
 /* =========================================
