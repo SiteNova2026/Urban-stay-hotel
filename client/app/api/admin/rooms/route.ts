@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { roomController } from "../../../../modules/room/room.controller";
 import { createRoomSchema } from "../../../../modules/room/room.validation";
 import { HttpStatus } from "../../../../utils/constants/http-status"
@@ -30,7 +30,7 @@ export async function GET() {
     }
 }
 
-export async function POST(request: NextResponse) {
+export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
 

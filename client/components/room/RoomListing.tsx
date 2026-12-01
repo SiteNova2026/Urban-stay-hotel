@@ -2,15 +2,65 @@
 
 import contact from "../../utils/json/contact.json";
 import roomData from "../../utils/json/room.data.json";
-import { useMemo, useState } from "react";
+import { roomListing } from "../../utils/api/bookingapi";
+import { useEffect, useMemo, useState } from "react";
 
-const minimumPrice = roomData.filters.minPrice;
-const maximumPrice = roomData.filters.maxPrice;
+const defaultMinimumPrice = roomData.filters.minPrice;
+const defaultMaximumPrice = roomData.filters.maxPrice;
+
+type ApiRoom = {
+  id: string;
+  name: string;
+  maxOccupancy: number;
+  totalRooms: number;
+  priceForOne: number | string;
+  description: string | null;
+};
+
+type Room = Omit<ApiRoom, "priceForOne"> & {
+  priceForOne: number;
+  image: string;
+  amenities: string[];
+};
 
 export default function RoomListing() {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
-  const [maxPrice, setMaxPrice] = useState(maximumPrice);
+  const [maxPrice, setMaxPrice] = useState(defaultMaximumPrice);
   const [sortBy, setSortBy] = useState("recommended");
+  const [roomsData, setRoomsData] = useState<Room[]>([]);
+
+  useEffect(() => {
+    const fetchRooms = async () => {
+      try {
+        const response = await roomListing();
+        const apiRooms: ApiRoom[] = response?.data ?? [];
+        const rooms = apiRooms.map((room) => {
+          const presentation = roomData.rooms.find((item) => item.name === room.name);
+          return {
+            ...room,
+            priceForOne: Number(room.priceForOne),
+            image: presentation?.image ?? "/images/bed-2.jpg",
+            amenities: presentation?.amenities ?? [],
+          };
+        });
+
+        setRoomsData(rooms);
+        if (rooms.length > 0) {
+          setMaxPrice(Math.max(...rooms.map((room) => room.priceForOne)));
+        }
+      } catch (error) {
+        console.error("Error loading rooms:", error);
+      }
+    };
+    fetchRooms();
+  }, []);
+
+  const minimumPrice = roomsData.length
+    ? Math.min(...roomsData.map((room) => room.priceForOne))
+    : defaultMinimumPrice;
+  const maximumPrice = roomsData.length
+    ? Math.max(...roomsData.map((room) => room.priceForOne))
+    : defaultMaximumPrice;
 
   const toggleType = (name: string) => {
     setSelectedTypes((current) =>
@@ -21,7 +71,7 @@ export default function RoomListing() {
   };
 
   const rooms = useMemo(() => {
-    const filtered = roomData.rooms.filter((room) => {
+    const filtered = roomsData.filter((room) => {
       const matchesType = selectedTypes.length === 0 || selectedTypes.includes(room.name);
       return matchesType && room.priceForOne <= maxPrice;
     });
@@ -29,7 +79,7 @@ export default function RoomListing() {
     if (sortBy === "price-low") return [...filtered].sort((a, b) => a.priceForOne - b.priceForOne);
     if (sortBy === "price-high") return [...filtered].sort((a, b) => b.priceForOne - a.priceForOne);
     return filtered;
-  }, [maxPrice, selectedTypes, sortBy]);
+  }, [maxPrice, roomsData, selectedTypes, sortBy]);
 
   return (
     <>
@@ -44,7 +94,7 @@ export default function RoomListing() {
             <aside className="rooms-filters" aria-label="Room filters">
               <fieldset>
                 <legend>Room Type</legend>
-                {roomData.rooms.map((room) => (
+                {roomsData.map((room) => (
                   <label key={room.name}>
                     <input
                       type="checkbox"
@@ -83,7 +133,7 @@ export default function RoomListing() {
 
             <div className="rooms-grid" aria-live="polite">
               {rooms.map((room) => (
-                <article className="room-card" key={room.name}>
+                <article className="room-card" key={room.id}>
                   <div className="room-card-image">
                     <img src={room.image} alt={`${room.name} at Urban Stay`} />
                   </div>

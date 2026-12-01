@@ -1,13 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+const formatDate = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const addDays = (date: Date, days: number) => {
+  const result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return formatDate(result);
+};
 
 export default function BookingSearch() {
-  const [checkIn, setCheckIn] = useState("2025-05-24");
-  const [checkOut, setCheckOut] = useState("2025-05-26");
+  const [today, setToday] = useState("");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState("1");
   const [rooms, setRooms] = useState("1");
   const [isGuestOpen, setIsGuestOpen] = useState(false);
+
+  useEffect(() => {
+    const now = new Date();
+    setToday(formatDate(now));
+    setCheckIn(formatDate(now));
+    setCheckOut(addDays(now, 1));
+  }, []);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -23,8 +44,14 @@ export default function BookingSearch() {
             <input
               type="date"
               value={checkIn}
-              min={new Date().toISOString().split("T")[0]}
-              onChange={(event) => setCheckIn(event.target.value)}
+              min={today}
+              onChange={(event) => {
+                const nextCheckIn = event.target.value;
+                setCheckIn(nextCheckIn);
+                if (checkOut <= nextCheckIn) {
+                  setCheckOut(addDays(new Date(`${nextCheckIn}T00:00:00`), 1));
+                }
+              }}
               aria-label="Check-in date"
             />
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -40,7 +67,7 @@ export default function BookingSearch() {
             <input
               type="date"
               value={checkOut}
-              min={checkIn}
+              min={checkIn || today}
               onChange={(event) => setCheckOut(event.target.value)}
               aria-label="Check-out date"
             />

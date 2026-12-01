@@ -7,7 +7,7 @@ class RoomInventoryService {
     }
     async getRoomById(id:string){
         const room = await roomInventoryRepository.findById(id);
-        if (room){
+        if (!room){
             throw new Error("Room not found");            
         }
         return room;
