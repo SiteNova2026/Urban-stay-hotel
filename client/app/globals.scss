@@ -632,7 +632,6 @@ a {
 
 .room-details {
   align-self: center;
-  padding: 48px;
 }
 
 .room-meta {
@@ -1717,10 +1716,6 @@ svg {
     min-height: 0;
   }
 
-  .room-details {
-    padding: 32px;
-  }
-
   .promise-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1908,10 +1903,6 @@ svg {
 
   .room-photo {
     aspect-ratio: 1.1;
-  }
-
-  .room-details {
-    padding: 26px 20px;
   }
 
   .room-details h3 {

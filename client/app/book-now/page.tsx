@@ -1,30 +1,16 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import Header from "@/components/layout/header";
+import BookingRoomDetails, { money } from "@/components/room/booking/BookingRoomDetails";
+import { BookingStepIndicator } from "@/components/room/booking/BookingSteps";
+import type { Booking } from "@/components/room/booking/types";
 import "../styles/rooms.scss";
-
-const ROOM = {
-    name: "Single Room",
-    price: 2000,
-    guests: 1,
-    size: 120,
-    available: 5,
-    bed: "1 Single bed",
-    description: "Cozy and comfortable room perfect for solo travelers.",
-    amenities: ["WiFi", "AC", "TV", "Hot water", "Daily housekeeping", "Free toiletries"],
-};
-
-const money = (amount: number) =>
-    "₹" + Math.round(amount).toLocaleString("en-IN");
-
-const formatDate = (date: string) =>
-    new Date(date + "T00:00:00").toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-    });
+import { BookingConfirmation, BookingDetailsView } from "@/components/room/booking/BookingConfirmation";
+import BookingDatesStep from "@/components/room/booking/BookingDatesStep";
+import BookingContactStep from "@/components/room/booking/BookingContactStep";
+import BookingReviewStep from "@/components/room/booking/BookingReviewStep";
+import BookingPaymentStep from "@/components/room/booking/BookingPaymentStep";
 
 const getDate = (days: number) => {
     const date = new Date();
@@ -36,20 +22,15 @@ const getDate = (days: number) => {
     ].join("-");
 };
 
-type Booking = {
-    id: string;
-    name: string;
-    email: string;
-    phone: string;
-    checkIn: string;
-    checkOut: string;
-    adults: number;
-    children: number;
-    rooms: number;
-    total: number;
-    payment: string;
-    gstin: string;
-    businessName: string;
+const ROOM = {
+    name: "Single Room",
+    price: 2000,
+    guests: 1,
+    size: 120,
+    available: 5,
+    bed: "1 Single bed",
+    description: "Cozy and comfortable room perfect for solo travelers.",
+    amenities: ["WiFi", "AC", "TV", "Hot water", "Daily housekeeping", "Free toiletries"],
 };
 
 export default function RoomsPage() {
@@ -314,127 +295,6 @@ export default function RoomsPage() {
         setStep((value) => Math.max(1, value - 1));
     };
 
-    // Step indicator
-    const stepNames = ["Dates", "Guests", "Review", "Payment"];
-
-    const renderSteps = () => (
-        <div className="booking-steps">
-            {stepNames.map((item, index) => {
-                const number = index + 1;
-
-                return (
-                    <div
-                        key={item}
-                        className={`step ${step === number
-                            ? "active"
-                            : step > number
-                                ? "completed"
-                                : ""
-                            }`}
-                    >
-                        <span>{step > number ? "✓" : number}</span>
-                        <small>{item}</small>
-                    </div>
-                );
-            })}
-        </div>
-    );
-
-    // Price summary
-    const renderSummary = () => (
-        <div className="price-summary">
-            <h3>Price Summary</h3>
-
-            <div>
-                <span>
-                    {money(rate)} × {nights} Nights
-                    {rooms > 1 ? ` × ${rooms} Rooms` : ""}
-                </span>
-                <span>{money(subtotal)}</span>
-            </div>
-
-            {discount > 0 && (
-                <div>
-                    <span>Coupon ({discount * 100}% off)</span>
-                    <span>-{money(discountAmount)}</span>
-                </div>
-            )}
-
-            <div>
-                <span>GST ({gstRate * 100}%)</span>
-                <span>{money(gst)}</span>
-            </div>
-
-            <div className="total-row">
-                <strong>Total Amount</strong>
-                <strong>{money(total)}</strong>
-            </div>
-        </div>
-    );
-
-    // Common room details
-    const renderRoomDetails = () => (
-        <>
-            <section className="room-overview">
-                <div className="room-image"></div>
-
-                <div className="room-info">
-                    <h2>{ROOM.name}</h2>
-                    <p>{ROOM.description}</p>
-
-                    <h3>
-                        {money(ROOM.price)}
-                        <small> / night + taxes</small>
-                    </h3>
-
-                    <span className="available">
-                        {availableRooms - rooms + 1} Rooms Available for your dates
-                    </span>
-                </div>
-            </section>
-
-            <section className="room-details">
-                <div>
-                    <small>Bed</small>
-                    <strong>{ROOM.bed}</strong>
-                </div>
-                <div>
-                    <small>Room size</small>
-                    <strong>{ROOM.size} sq.ft</strong>
-                </div>
-                <div>
-                    <small>Max guests</small>
-                    <strong>{ROOM.guests} per room</strong>
-                </div>
-                <div>
-                    <small>Extra guest</small>
-                    <strong>+₹500 / +₹750</strong>
-                </div>
-            </section>
-
-            <section className="booking-section">
-                <h3>Amenities</h3>
-                <div className="amenities">
-                    {ROOM.amenities.map((item) => (
-                        <span key={item}>{item}</span>
-                    ))}
-                </div>
-            </section>
-
-            <section className="booking-section">
-                <h3>Policies</h3>
-                <div className="policies">
-                    <span>◷ Check-in: 12:00 PM</span>
-                    <span>◷ Check-out: 11:00 AM</span>
-                    <span>✓ Free cancellation up to 24 hrs</span>
-                    <span>▣ Valid photo ID required</span>
-                    <span>👶 Children under 12 stay free</span>
-                    <span>No hidden charges</span>
-                </div>
-            </section>
-        </>
-    );
-
     return (
         <>
             <Header />
@@ -453,471 +313,126 @@ export default function RoomsPage() {
 
                     {step !== 5 && (
                         <>
-                            {renderRoomDetails()}
-                            {renderSteps()}
+                            <BookingRoomDetails room={ROOM} selectedRooms={rooms} />
+                            <BookingStepIndicator step={step} />
                         </>
                     )}
 
                     {/* STEP 1: DATES AND GUESTS */}
 
                     {step === 1 && (
-                        <>
-                            <div className="date-grid">
-                                <div className="booking-box">
-                                    <label>Check-in</label>
-                                    <input
-                                        type="date"
-                                        min={today}
-                                        value={checkIn}
-                                        onChange={(e) =>
-                                            dateChange(e.target.value, "in")
-                                        }
-                                    />
-                                    <small>
-                                        {new Date(checkIn + "T00:00:00").toLocaleDateString(
-                                            "en-IN",
-                                            { weekday: "long" }
-                                        )}
-                                    </small>
-                                </div>
-
-                                <div className="booking-box">
-                                    <label>Check-out</label>
-                                    <input
-                                        type="date"
-                                        min={getDateFromDate(checkIn, 1)}
-                                        value={checkOut}
-                                        onChange={(e) =>
-                                            dateChange(e.target.value, "out")
-                                        }
-                                    />
-                                    <small>
-                                        {new Date(checkOut + "T00:00:00").toLocaleDateString(
-                                            "en-IN",
-                                            { weekday: "long" }
-                                        )}
-                                    </small>
-                                </div>
-
-                                <div className="booking-box nights-box">
-                                    <label>Nights</label>
-                                    <strong>
-                                        🌙 {nights} Night{nights > 1 ? "s" : ""}
-                                    </strong>
-                                </div>
-                            </div>
-
-                            <div className="booking-bottom">
-                                <div className="guest-section">
-                                    <h3>Guests &amp; Rooms</h3>
-
-                                    <div className="guest-box">
-                                        <div>
-                                            <b>Adults</b>
-                                            <small>Age 13 and above</small>
-                                        </div>
-
-                                        <div className="guest-controls">
-                                            <button
-                                                type="button"
-                                                disabled={adults <= 1}
-                                                onClick={() =>
-                                                    setAdults((v) => Math.max(1, v - 1))
-                                                }
-                                            >
-                                                −
-                                            </button>
-                                            <strong>{adults}</strong>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setAdults((v) => Math.min(10, v + 1))
-                                                }
-                                            >
-                                                +
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className="guest-box">
-                                        <div>
-                                            <b>Children</b>
-                                            <small>Age 0 to 12</small>
-                                        </div>
-
-                                        <div className="guest-controls">
-                                            <button
-                                                type="button"
-                                                disabled={children <= 0}
-                                                onClick={() =>
-                                                    setChildren((v) => Math.max(0, v - 1))
-                                                }
-                                            >
-                                                −
-                                            </button>
-                                            <strong>{children}</strong>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setChildren((v) => Math.min(6, v + 1))
-                                                }
-                                            >
-                                                +
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className="guest-box">
-                                        <div>
-                                            <b>Rooms</b>
-                                            <small>Maximum 5 rooms</small>
-                                        </div>
-
-                                        <div className="guest-controls">
-                                            <button
-                                                type="button"
-                                                disabled={rooms <= 1}
-                                                onClick={() =>
-                                                    setRooms((v) => Math.max(1, v - 1))
-                                                }
-                                            >
-                                                −
-                                            </button>
-                                            <strong>{rooms}</strong>
-                                            <button
-                                                type="button"
-                                                disabled={rooms >= Math.min(5, availableRooms)}
-                                                onClick={() =>
-                                                    setRooms((v) =>
-                                                        Math.min(5, availableRooms, v + 1)
-                                                    )
-                                                }
-                                            >
-                                                +
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div className={exceedsCapacity || exceedsAvailability ? "booking-warning" : "booking-success"}>
-                                        {exceedsAvailability
-                                            ? "Not enough rooms available for these dates."
-                                            : exceedsCapacity
-                                                ? `This room fits ${capacity} guest(s). Add a room or remove guests.`
-                                                : "✓ Available for your dates."}
-                                    </div>
-                                </div>
-
-                                {renderSummary()}
-                            </div>
-                        </>
+                        <BookingDatesStep
+                            checkIn={checkIn}
+                            checkOut={checkOut}
+                            nights={nights}
+                            adults={adults}
+                            children={children}
+                            rooms={rooms}
+                            room={ROOM}
+                            availableRooms={availableRooms}
+                            capacity={capacity}
+                            exceedsCapacity={exceedsCapacity}
+                            exceedsAvailability={exceedsAvailability}
+                            rate={rate}
+                            subtotal={subtotal}
+                            discount={discount}
+                            discountAmount={discountAmount}
+                            gstRate={gstRate}
+                            gst={gst}
+                            total={total}
+                            onDateChange={dateChange}
+                            onAdultsChange={setAdults}
+                            onChildrenChange={setChildren}
+                            onRoomsChange={setRooms}
+                        />
                     )}
 
                     {/* STEP 2: CONTACT DETAILS */}
 
                     {step === 2 && (
-                        <section className="next-step">
-                            <h3>Contact Details</h3>
-
-                            <div className="box form-box">
-                                <label>Full Name</label>
-                                <input
-                                    value={fullName}
-                                    onChange={(e) => setFullName(e.target.value)}
-                                    placeholder="Enter your full name"
-                                />
-                            </div>
-
-                            <div className="box form-box">
-                                <label>Email Address</label>
-                                <input
-                                    type="email"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    placeholder="Enter your email"
-                                />
-                            </div>
-
-                            <div className="box form-box">
-                                <label>Phone Number</label>
-                                <input
-                                    type="tel"
-                                    value={phone}
-                                    onChange={(e) => setPhone(e.target.value)}
-                                    placeholder="Enter your mobile number"
-                                />
-                            </div>
-
-                            <p className="sec">Special Requests (Optional)</p>
-
-                            <div className="box form-box">
-                                <textarea
-                                    rows={3}
-                                    value={specialRequest}
-                                    onChange={(e) => setSpecialRequest(e.target.value)}
-                                    placeholder="Any special requests?"
-                                />
-                            </div>
-
-                            <label className="gsw">
-                                <input
-                                    type="checkbox"
-                                    checked={needGST}
-                                    onChange={(e) => setNeedGST(e.target.checked)}
-                                />
-                                <span>
-                                    <b>I need a GST invoice</b>
-                                    <small>
-                                        Add your business details to get a GST-compliant bill
-                                    </small>
-                                </span>
-                            </label>
-
-                            {needGST && (
-                                <div className="gbox">
-                                    <div className="box form-box">
-                                        <label>GSTIN (15 characters)</label>
-                                        <input
-                                            maxLength={15}
-                                            value={gstin}
-                                            placeholder="22AAAAA0000A1Z5"
-                                            onChange={(e) =>
-                                                setGstin(e.target.value.toUpperCase().trim())
-                                            }
-                                        />
-                                    </div>
-
-                                    <div className="box form-box">
-                                        <label>Registered Business Name</label>
-                                        <input
-                                            value={businessName}
-                                            onChange={(e) =>
-                                                setBusinessName(e.target.value)
-                                            }
-                                        />
-                                    </div>
-
-                                    <div className="box form-box">
-                                        <label>Billing Address</label>
-                                        <textarea
-                                            rows={2}
-                                            value={billingAddress}
-                                            onChange={(e) =>
-                                                setBillingAddress(e.target.value)
-                                            }
-                                        />
-                                    </div>
-                                </div>
-                            )}
-                        </section>
+                        <BookingContactStep
+                            fullName={fullName}
+                            email={email}
+                            phone={phone}
+                            specialRequest={specialRequest}
+                            needGST={needGST}
+                            gstin={gstin}
+                            businessName={businessName}
+                            billingAddress={billingAddress}
+                            onFullNameChange={setFullName}
+                            onEmailChange={setEmail}
+                            onPhoneChange={setPhone}
+                            onSpecialRequestChange={setSpecialRequest}
+                            onNeedGSTChange={setNeedGST}
+                            onGstinChange={setGstin}
+                            onBusinessNameChange={setBusinessName}
+                            onBillingAddressChange={setBillingAddress}
+                        />
                     )}
 
                     {/* STEP 3: BOOKING REVIEW */}
 
                     {step === 3 && (
-                        <section className="next-step">
-                            <h3>Booking Summary</h3>
-
-                            <div className="review-card">
-                                <div className="review-image"></div>
-                                <div>
-                                    <b>{ROOM.name}</b>
-                                    <small>
-                                        {nights} Nights · {adults} Adults · {children} Children · {rooms} Rooms
-                                    </small>
-                                    <small>
-                                        {formatDate(checkIn)} – {formatDate(checkOut)}
-                                    </small>
-                                </div>
-                            </div>
-
-                            <div className="review-details">
-                                <div><span>Guest Name</span><b>{fullName}</b></div>
-                                <div><span>Email</span><b>{email}</b></div>
-                                <div><span>Phone</span><b>{phone}</b></div>
-                                <div><span>Check-in</span><b>{formatDate(checkIn)}</b></div>
-                                <div><span>Check-out</span><b>{formatDate(checkOut)}</b></div>
-                                {needGST && (
-                                    <>
-                                        <div><span>GSTIN</span><b>{gstin}</b></div>
-                                        <div><span>Business</span><b>{businessName}</b></div>
-                                    </>
-                                )}
-                            </div>
-
-                            {renderSummary()}
-
-                            <div className="coupon-box">
-                                <input
-                                    value={couponInput}
-                                    onChange={(e) => setCouponInput(e.target.value)}
-                                    placeholder="Coupon code (try URBAN10)"
-                                />
-                                <button type="button" onClick={applyCoupon}>
-                                    Apply
-                                </button>
-                            </div>
-
-                            {couponMessage && (
-                                <p className={discount > 0 ? "coupon-success" : "coupon-error"}>
-                                    {couponMessage}
-                                </p>
-                            )}
-                        </section>
+                        <BookingReviewStep
+                            room={ROOM}
+                            nights={nights}
+                            adults={adults}
+                            children={children}
+                            rooms={rooms}
+                            checkIn={checkIn}
+                            checkOut={checkOut}
+                            fullName={fullName}
+                            email={email}
+                            phone={phone}
+                            needGST={needGST}
+                            gstin={gstin}
+                            businessName={businessName}
+                            rate={rate}
+                            subtotal={subtotal}
+                            discount={discount}
+                            discountAmount={discountAmount}
+                            gstRate={gstRate}
+                            gst={gst}
+                            total={total}
+                            couponInput={couponInput}
+                            couponMessage={couponMessage}
+                            onCouponInputChange={setCouponInput}
+                            onApplyCoupon={applyCoupon}
+                        />
                     )}
 
                     {/* STEP 4: PAYMENT */}
 
                     {step === 4 && (
-                        <section className="next-step">
-                            <h3>Choose Payment Method</h3>
-
-                            {[
-                                ["card", "Credit / Debit Card", "VISA · RuPay"],
-                                ["upi", "UPI", ""],
-                                ["net", "Net Banking", ""],
-                                ["wal", "Wallets", ""],
-                                ["hotel", "Pay at Hotel", ""],
-                            ].map(([value, label, detail]) => (
-                                <button
-                                    type="button"
-                                    key={value}
-                                    className={`payment-option ${payment === value ? "selected" : ""}`}
-                                    onClick={() => {
-                                        setPayment(value);
-                                        setFormError("");
-                                    }}
-                                >
-                                    {payment === value ? "☑" : "○"} {label}
-                                    <span>{detail}</span>
-                                </button>
-                            ))}
-
-                            {payment === "card" && (
-                                <>
-                                    <div className="box form-box">
-                                        <label>Card Number</label>
-                                        <input
-                                            inputMode="numeric"
-                                            maxLength={19}
-                                            value={cardNumber}
-                                            onChange={(e) =>
-                                                setCardNumber(e.target.value.replace(/[^\d ]/g, ""))
-                                            }
-                                            placeholder="1234 5678 9012 3456"
-                                        />
-                                    </div>
-
-                                    <div className="payment-grid">
-                                        <div className="box form-box">
-                                            <label>Expiry (MM/YY)</label>
-                                            <input
-                                                maxLength={5}
-                                                value={expiry}
-                                                onChange={(e) => setExpiry(e.target.value)}
-                                                placeholder="08/28"
-                                            />
-                                        </div>
-
-                                        <div className="box form-box">
-                                            <label>CVV</label>
-                                            <input
-                                                type="password"
-                                                maxLength={4}
-                                                value={cvv}
-                                                onChange={(e) => setCvv(e.target.value)}
-                                                placeholder="CVV"
-                                            />
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-
-                            {payment === "upi" && (
-                                <div className="box form-box">
-                                    <label>UPI ID</label>
-                                    <input
-                                        value={upi}
-                                        onChange={(e) => setUpi(e.target.value)}
-                                        placeholder="name@bank"
-                                    />
-                                </div>
-                            )}
-
-                            <div className="payment-total">
-                                <span>Total Amount</span>
-                                <strong>{money(total)}</strong>
-                            </div>
-
-                            <p className="payment-note">
-                                This is a booking-flow demonstration. Connect a secure payment gateway before accepting real payments.
-                            </p>
-                        </section>
+                        <BookingPaymentStep
+                            payment={payment}
+                            cardNumber={cardNumber}
+                            expiry={expiry}
+                            cvv={cvv}
+                            upi={upi}
+                            total={total}
+                            onPaymentChange={(value) => {
+                                setPayment(value);
+                                setFormError("");
+                            }}
+                            onCardNumberChange={setCardNumber}
+                            onExpiryChange={setExpiry}
+                            onCvvChange={setCvv}
+                            onUpiChange={setUpi}
+                            money={money}
+                        />
                     )}
 
                     {/* STEP 5: CONFIRMATION */}
 
                     {step === 5 && booking && (
-                        <section className="confirmation">
-                            <div className="confirmation-tick">✓</div>
-                            <h2>Booking Confirmed!</h2>
-                            <p>Your booking details have been saved successfully.</p>
-
-                            <div className="confirmation-card">
-                                <div><span>Booking ID</span><b>{booking.id}</b></div>
-                                <div><span>Guest</span><b>{booking.name}</b></div>
-                                <div><span>Email</span><b>{booking.email}</b></div>
-                                <div><span>Room</span><b>{ROOM.name} × {booking.rooms}</b></div>
-                                <div><span>Check-in</span><b>{formatDate(booking.checkIn)}</b></div>
-                                <div><span>Check-out</span><b>{formatDate(booking.checkOut)}</b></div>
-                                <div><span>Guests</span><b>{booking.adults} Adults, {booking.children} Children</b></div>
-                                {booking.gstin && (
-                                    <>
-                                        <div><span>GSTIN</span><b>{booking.gstin}</b></div>
-                                        <div><span>Business</span><b>{booking.businessName}</b></div>
-                                    </>
-                                )}
-                                <div><span>Payment</span><b>{booking.payment === "hotel" ? "Pay at Hotel" : "Payment details entered (not gateway-verified)"}</b></div>
-                                <div className="confirmation-total">
-                                    <span>Total Amount</span>
-                                    <strong>{money(booking.total)}</strong>
-                                </div>
-                            </div>
-
-                            <button
-                                type="button"
-                                className="continue-btn"
-                                onClick={() => setStep(6)}
-                            >
-                                View Booking
-                            </button>
-                        </section>
+                        <BookingConfirmation booking={booking} room={ROOM} onView={() => setStep(6)} />
                     )}
 
                     {/* STEP 6: BOOKING DETAILS */}
 
                     {step === 6 && booking && (
-                        <section className="next-step">
-                            <h3>My Booking</h3>
-                            <div className="confirmation-card">
-                                <div><span>Booking ID</span><b>{booking.id}</b></div>
-                                <div><span>Guest</span><b>{booking.name}</b></div>
-                                <div><span>Email</span><b>{booking.email}</b></div>
-                                <div><span>Room</span><b>{ROOM.name} × {booking.rooms}</b></div>
-                                <div><span>Dates</span><b>{formatDate(booking.checkIn)} – {formatDate(booking.checkOut)}</b></div>
-                                <div><span>Phone</span><b>{booking.phone}</b></div>
-                                <div className="confirmation-total">
-                                    <span>Total</span>
-                                    <strong>{money(booking.total)}</strong>
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                className="previous-btn"
-                                onClick={() => setStep(5)}
-                            >
-                                ← Back
-                            </button>
-                        </section>
+                        <BookingDetailsView booking={booking} room={ROOM} onBack={() => setStep(5)} />
                     )}
 
                     {/* VALIDATION MESSAGE */}
@@ -999,15 +514,4 @@ export default function RoomsPage() {
             </main>
         </>
     );
-}
-
-function getDateFromDate(date: string, days: number) {
-    const next = new Date(date + "T00:00:00");
-    next.setDate(next.getDate() + days);
-
-    return [
-        next.getFullYear(),
-        String(next.getMonth() + 1).padStart(2, "0"),
-        String(next.getDate()).padStart(2, "0"),
-    ].join("-");
 }
