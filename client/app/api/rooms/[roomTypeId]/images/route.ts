@@ -2,8 +2,6 @@
 import { NextRequest } from "next/server";
 import roomImageController from "../../../../../modules/room-image/room-image.controller";
 
-export const runtime = "nodejs";
-
 type RouteContext = {
     params: Promise<{
         roomTypeId: string;

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "@/components/layout/header";
 import "../styles/rooms.scss";
 
@@ -54,8 +54,15 @@ type Booking = {
 
 export default function RoomsPage() {
     // Booking dates
-    const [checkIn, setCheckIn] = useState(getDate(1));
-    const [checkOut, setCheckOut] = useState(getDate(3));
+    const [today, setToday] = useState("");
+    const [checkIn, setCheckIn] = useState("");
+    const [checkOut, setCheckOut] = useState("");
+
+    useEffect(() => {
+        setToday(getDate(0));
+        setCheckIn(getDate(1));
+        setCheckOut(getDate(3));
+    }, []);
 
     // Guests
     const [adults, setAdults] = useState(1);
@@ -96,15 +103,16 @@ export default function RoomsPage() {
     const [bookings, setBookings] = useState<Booking[]>([]);
 
     // Calculate nights
-    const nights = Math.max(
-        1,
-        Math.round(
-            (new Date(checkOut + "T00:00:00").getTime() -
-                new Date(checkIn + "T00:00:00").getTime()) /
+    const nights = checkIn && checkOut
+        ? Math.max(
+            1,
+            Math.round(
+                (new Date(checkOut + "T00:00:00").getTime() -
+                    new Date(checkIn + "T00:00:00").getTime()) /
                 86400000
+            )
         )
-    );
-
+        : 1;
     // Pricing
     const rate = ROOM.price;
     const subtotal = rate * nights * rooms;
@@ -317,13 +325,12 @@ export default function RoomsPage() {
                 return (
                     <div
                         key={item}
-                        className={`step ${
-                            step === number
-                                ? "active"
-                                : step > number
-                                  ? "completed"
-                                  : ""
-                        }`}
+                        className={`step ${step === number
+                            ? "active"
+                            : step > number
+                                ? "completed"
+                                : ""
+                            }`}
                     >
                         <span>{step > number ? "✓" : number}</span>
                         <small>{item}</small>
@@ -460,7 +467,7 @@ export default function RoomsPage() {
                                     <label>Check-in</label>
                                     <input
                                         type="date"
-                                        min={getDate(0)}
+                                        min={today}
                                         value={checkIn}
                                         onChange={(e) =>
                                             dateChange(e.target.value, "in")
@@ -595,8 +602,8 @@ export default function RoomsPage() {
                                         {exceedsAvailability
                                             ? "Not enough rooms available for these dates."
                                             : exceedsCapacity
-                                              ? `This room fits ${capacity} guest(s). Add a room or remove guests.`
-                                              : "✓ Available for your dates."}
+                                                ? `This room fits ${capacity} guest(s). Add a room or remove guests.`
+                                                : "✓ Available for your dates."}
                                     </div>
                                 </div>
 

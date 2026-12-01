@@ -144,12 +144,12 @@ model BookingPayment {
   currency String  @default("INR") @db.VarChar(3)
 
   provider         String? @db.VarChar(50)
-  gatewayOrderId   String? @map("gateway_order_id") @db.VarChar(150)
+  gatewayOrderId String? @unique @map("gateway_order_id") @db.VarChar(150)
   gatewayPaymentId String? @map("gateway_payment_id") @db.VarChar(150)
-
+   
   paidAt        DateTime? @map("paid_at") @db.Timestamptz(6)
   failureReason String?   @map("failure_reason") @db.Text
-
+  idempotencyKey String? @unique @map("idempotency_key") @db.VarChar(100)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 

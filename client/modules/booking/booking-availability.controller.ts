@@ -5,9 +5,9 @@ import { bookingAvailabilityService } from "./booking-availability.service";
 class BookingAvailabilityController {
 
     async getAvailability(request: NextRequest) {
-        try {
-            const { searchParams } = new URL(request.url);
+        const { searchParams } = new URL(request.url);
 
+        try {
             const checkIn = searchParams.get("checkIn");
             const checkOut = searchParams.get("checkOut");
 
