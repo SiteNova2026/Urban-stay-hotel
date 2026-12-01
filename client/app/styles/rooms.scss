@@ -735,7 +735,7 @@
 .room-info {
     h2 {
         margin: 0 0 5px;
-        font-size: 16px;
+        font-size: var(--font12);
         font-weight: 700;
     }
 
@@ -747,7 +747,7 @@
 
     h3 {
         margin: 5px 0;
-        font-size: 20px;
+        font-size: var(--font12);
 
         small {
             color: #6b7280;
