@@ -304,7 +304,10 @@ export default function RoomsPage() {
 
                     <div className="booking-heading">
                         <a href="/rooms" className="back-link">
-                            ← Back to rooms
+                            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                            Back to rooms
                         </a>
                         <h1>
                             {step === 5 ? "Booking Confirmed!" : "Book Your Stay"}
@@ -453,7 +456,10 @@ export default function RoomsPage() {
                                     className="previous-btn"
                                     onClick={previousStep}
                                 >
-                                    ← Back
+                                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                                        <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                    </svg>
+                                    Back
                                 </button>
                             )}
 

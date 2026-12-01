@@ -692,6 +692,9 @@
   font-size: var(--font10-5);
   text-decoration: none;
   margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 
   &:hover {
     color: #111827;
@@ -735,12 +738,18 @@
     margin: 0 0 5px;
     font-size: var(--font12);
     font-weight: 700;
+    @media screen and (min-width:1200px) {
+      margin-bottom: 10px;
+    }
   }
 
   p {
     margin: 0 0 7px;
     color: #6b7280;
     font-size: var(--font11);
+    @media screen and (min-width:1200px) {
+      margin-bottom: 12px;
+    }
   }
 
   h3 {
@@ -950,15 +959,14 @@
   align-items: start;
 }
 
-.guest-section {
-  h3 {
+  .booking-bottom-h3 {
     margin: 0 0 10px;
     font-size: var(--font12);
     @media screen and (min-width:1200px) {
       margin-bottom: 28px;
     }
   }
-}
+
 
 .guest-box {
   display: flex;
@@ -1058,6 +1066,10 @@
   border-radius: 6px;
   background: #fff;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 
   &:hover {
     background: #f4f5f8;

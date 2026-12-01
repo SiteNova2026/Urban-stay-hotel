@@ -82,7 +82,9 @@ export default function BookingDatesStep({
             onChange={(event) => onDateChange(event.target.value, "in")}
           />
           <small>
-            {new Date(checkIn + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long" })}
+            {new Date(checkIn + "T00:00:00").toLocaleDateString("en-IN", {
+              weekday: "long",
+            })}
           </small>
         </div>
 
@@ -95,48 +97,102 @@ export default function BookingDatesStep({
             onChange={(event) => onDateChange(event.target.value, "out")}
           />
           <small>
-            {new Date(checkOut + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long" })}
+            {new Date(checkOut + "T00:00:00").toLocaleDateString("en-IN", {
+              weekday: "long",
+            })}
           </small>
         </div>
 
         <div className="booking-box nights-box">
           <label>Nights</label>
-          <strong>🌙 {nights} Night{nights > 1 ? "s" : ""}</strong>
+          <strong>
+            🌙 {nights} Night{nights > 1 ? "s" : ""}
+          </strong>
         </div>
       </div>
 
+      <h3 className="booking-bottom-h3">Guests &amp; Rooms</h3>
       <div className="booking-bottom">
         <div className="guest-section">
-          <h3>Guests &amp; Rooms</h3>
-
           <div className="guest-box">
-            <div><b>Adults</b><small>Age 13 and above</small></div>
+            <div>
+              <b>Adults</b>
+              <small>Age 13 and above</small>
+            </div>
             <div className="guest-controls">
-              <button type="button" disabled={adults <= 1} onClick={() => onAdultsChange(Math.max(1, adults - 1))}>−</button>
+              <button
+                type="button"
+                disabled={adults <= 1}
+                onClick={() => onAdultsChange(Math.max(1, adults - 1))}
+              >
+                −
+              </button>
               <strong>{adults}</strong>
-              <button type="button" onClick={() => onAdultsChange(Math.min(10, adults + 1))}>+</button>
+              <button
+                type="button"
+                onClick={() => onAdultsChange(Math.min(10, adults + 1))}
+              >
+                +
+              </button>
             </div>
           </div>
 
           <div className="guest-box">
-            <div><b>Children</b><small>Age 0 to 12</small></div>
+            <div>
+              <b>Children</b>
+              <small>Age 0 to 12</small>
+            </div>
             <div className="guest-controls">
-              <button type="button" disabled={children <= 0} onClick={() => onChildrenChange(Math.max(0, children - 1))}>−</button>
+              <button
+                type="button"
+                disabled={children <= 0}
+                onClick={() => onChildrenChange(Math.max(0, children - 1))}
+              >
+                −
+              </button>
               <strong>{children}</strong>
-              <button type="button" onClick={() => onChildrenChange(Math.min(6, children + 1))}>+</button>
+              <button
+                type="button"
+                onClick={() => onChildrenChange(Math.min(6, children + 1))}
+              >
+                +
+              </button>
             </div>
           </div>
 
           <div className="guest-box">
-            <div><b>Rooms</b><small>Maximum 5 rooms</small></div>
+            <div>
+              <b>Rooms</b>
+              <small>Maximum 5 rooms</small>
+            </div>
             <div className="guest-controls">
-              <button type="button" disabled={rooms <= 1} onClick={() => onRoomsChange(Math.max(1, rooms - 1))}>−</button>
+              <button
+                type="button"
+                disabled={rooms <= 1}
+                onClick={() => onRoomsChange(Math.max(1, rooms - 1))}
+              >
+                −
+              </button>
               <strong>{rooms}</strong>
-              <button type="button" disabled={rooms >= Math.min(5, availableRooms)} onClick={() => onRoomsChange(Math.min(5, availableRooms, rooms + 1))}>+</button>
+              <button
+                type="button"
+                disabled={rooms >= Math.min(5, availableRooms)}
+                onClick={() =>
+                  onRoomsChange(Math.min(5, availableRooms, rooms + 1))
+                }
+              >
+                +
+              </button>
             </div>
           </div>
 
-          <div className={exceedsCapacity || exceedsAvailability ? "booking-warning" : "booking-success"}>
+          <div
+            className={
+              exceedsCapacity || exceedsAvailability
+                ? "booking-warning"
+                : "booking-success"
+            }
+          >
             {exceedsAvailability
               ? "Not enough rooms available for these dates."
               : exceedsCapacity

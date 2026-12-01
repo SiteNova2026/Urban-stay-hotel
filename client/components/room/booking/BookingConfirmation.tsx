@@ -27,7 +27,12 @@ export function BookingDetailsView({ booking, room, onBack }: { booking: Booking
         <div><span>Dates</span><b>{formatDate(booking.checkIn)} – {formatDate(booking.checkOut)}</b></div><div><span>Phone</span><b>{booking.phone}</b></div>
         <div className="confirmation-total"><span>Total</span><strong>{money(booking.total)}</strong></div>
       </div>
-      <button type="button" className="previous-btn" onClick={onBack}>← Back</button>
+      <button type="button" className="previous-btn" onClick={onBack}>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Back
+      </button>
     </section>
   );
 }
