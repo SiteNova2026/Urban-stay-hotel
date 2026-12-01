@@ -1110,3 +1110,526 @@
         margin: 20px 0;
     }
 }
+.box {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.box label {
+    font-size: 11px;
+    color: var(--mute);
+    display: block;
+}
+
+.box input,
+.box select,
+.box textarea {
+    border: 0;
+    width: 100%;
+    font: inherit;
+    font-weight: 500;
+    background: none;
+    outline: 0;
+    resize: none;
+}
+
+.box small {
+    color: var(--mute);
+    font-size: 11px;
+}
+
+.gsw {
+    display: flex !important;
+    gap: 10px !important;
+    align-items: flex-start;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.gsw input {
+    accent-color: var(--navy);
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex: none;
+}
+
+.gsw small {
+    display: block;
+    color: var(--mute);
+    font-size: 11px;
+}
+
+/* =========================================
+   BOOKING FORM
+========================================= */
+
+.form-box {
+    margin-bottom: 12px;
+    background: #fff;
+
+    label {
+        display: block;
+        margin-bottom: 5px;
+        color: #6b7280;
+        font-size: 11px;
+    }
+
+    input,
+    textarea {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: #111827;
+        font: inherit;
+        font-size: 13px;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: #9ca3af;
+    }
+}
+
+.sec {
+    margin: 16px 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* =========================================
+   GST DETAILS
+========================================= */
+
+.gsw {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 12px 0;
+    padding: 12px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+
+    input {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        margin-top: 2px;
+        accent-color: #0f1a2e;
+    }
+
+    span {
+        b {
+            display: block;
+        }
+
+        small {
+            display: block;
+            margin-top: 3px;
+            color: #6b7280;
+            font-size: 11px;
+        }
+    }
+}
+
+.gbox {
+    margin-bottom: 16px;
+    padding: 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fafafa;
+}
+
+/* =========================================
+   GUEST DETAILS
+========================================= */
+
+.guest-box {
+    > div:first-child {
+        display: flex;
+        flex-direction: column;
+
+        small {
+            color: #6b7280;
+            font-size: 10px;
+        }
+    }
+}
+
+.guest-controls {
+    align-items: center;
+
+    strong {
+        min-width: 18px;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    button {
+        display: grid;
+        place-items: center;
+
+        &:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+    }
+}
+
+.booking-success {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 6px;
+    background: #e9f6ee;
+    color: #1e7b46;
+    font-size: 11px;
+}
+
+.booking-warning {
+    margin-top: 12px;
+    padding: 10px;
+    border-radius: 6px;
+    background: #fdecec;
+    color: #b42318;
+    font-size: 11px;
+}
+
+/* =========================================
+   COUPON
+========================================= */
+
+.coupon-box {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+
+    input {
+        width: 100%;
+        min-width: 0;
+        padding: 11px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        outline: none;
+        font: inherit;
+
+        &:focus {
+            border-color: #e0a93b;
+        }
+    }
+
+    button {
+        flex: none;
+        padding: 10px 18px;
+        border-radius: 6px;
+        background: #e0a93b;
+        color: #0f1a2e;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:hover {
+            background: #c9921f;
+        }
+    }
+}
+
+.coupon-success,
+.coupon-error {
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+.coupon-success {
+    color: #1e7b46;
+}
+
+.coupon-error {
+    color: #b42318;
+}
+
+/* =========================================
+   REVIEW
+========================================= */
+
+.review-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+
+    > div:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    small {
+        color: #6b7280;
+        font-size: 11px;
+    }
+}
+
+.review-image {
+    width: 75px;
+    height: 55px;
+    flex: none;
+    border-radius: 6px;
+    background: linear-gradient(
+        115deg,
+        #6b5238,
+        #c19a6b 58%,
+        #3a2b1d
+    );
+}
+
+.review-details {
+    margin-bottom: 16px;
+    padding: 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+
+    div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 9px;
+        font-size: 12px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    span {
+        color: #6b7280;
+    }
+
+    b {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* =========================================
+   PAYMENT
+========================================= */
+
+.payment-option {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 13px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+
+    span {
+        margin-left: auto;
+        color: #1a3fa0;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    &:hover {
+        border-color: #0f1a2e;
+    }
+
+    &.selected {
+        border-color: #1e7b46;
+        background: #f3faf6;
+    }
+}
+
+.payment-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.payment-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 8px;
+    background: #f7f8fa;
+    font-size: 14px;
+
+    strong {
+        font-size: 19px;
+    }
+}
+
+.payment-note {
+    margin-top: 12px;
+    color: #6b7280;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   CONFIRMATION
+========================================= */
+
+.confirmation {
+    max-width: 560px;
+    margin: 20px auto;
+    text-align: center;
+
+    > p {
+        margin: 8px 0 20px;
+        color: #6b7280;
+        font-size: 13px;
+    }
+
+    h2 {
+        color: #1e7b46;
+        font-size: 24px;
+    }
+
+    .continue-btn {
+        margin-top: 16px;
+    }
+}
+
+.confirmation-tick {
+    display: grid;
+    width: 64px;
+    height: 64px;
+    place-items: center;
+    margin: 0 auto 14px;
+    border: 3px solid #1e7b46;
+    border-radius: 50%;
+    color: #1e7b46;
+    font-size: 32px;
+}
+
+.confirmation-card {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fafafa;
+    text-align: left;
+
+    > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        font-size: 12px;
+
+        span {
+            color: #6b7280;
+        }
+
+        b {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .confirmation-total {
+        margin: 0;
+        padding-top: 12px;
+        border-top: 1px solid #e5e7eb;
+        font-size: 15px;
+
+        strong {
+            font-size: 18px;
+        }
+    }
+}
+
+.confirmation-back {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.warn {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #fdecec;
+    color: #b42318;
+    font-size: 12px;
+}
+
+/* =========================================
+   BUTTON STATES
+========================================= */
+
+.continue-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.booking-actions {
+    .previous-btn {
+        flex: none;
+    }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 700px) {
+    .payment-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .review-details > div {
+        align-items: flex-start;
+    }
+
+    .coupon-box {
+        flex-wrap: wrap;
+
+        button {
+            width: 100%;
+        }
+    }
+
+    .confirmation {
+        margin: 12px auto;
+    }
+
+    .confirmation-card {
+        padding: 12px;
+    }
+
+    .booking-actions {
+        flex-direction: column-reverse;
+
+        button {
+            width: 100%;
+        }
+    }
+}
