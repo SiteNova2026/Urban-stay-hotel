@@ -14,6 +14,8 @@ import { ApiRoom } from "../../modules/room/room.types";
 const defaultMinimumPrice = roomData.filters.minPrice;
 const defaultMaximumPrice = roomData.filters.maxPrice;
 const minimumRoomsLoaderDuration = 2300;
+const formatRoomDate = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 type Room = Omit<ApiRoom, "priceForOne" | "priceForTwo" | "priceForThree" | "extraPersonCharge"> & {
   priceForOne: number;
@@ -31,6 +33,7 @@ export default function RoomListing() {
   const requestedRooms = Number(params.get("rooms")) || 1;
   const adults = Number(params.get("adults")) || 2;
   const childAgesParam = params.get("ages") ?? "";
+  const hasSearchDates = Boolean(checkIn && checkOut && checkOut > checkIn);
 
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState(defaultMaximumPrice);
@@ -41,8 +44,19 @@ export default function RoomListing() {
   const [isSearching, setIsSearching] = useState(false);
   const [isNavigatingToBooking, setIsNavigatingToBooking] = useState(false);
   const [isLoadingRooms, setIsLoadingRooms] = useState(false);
+  const [initialStayDates] = useState(() => {
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return {
+      checkIn: formatRoomDate(today),
+      checkOut: formatRoomDate(tomorrow),
+    };
+  });
   const reloadRoomsRef = useRef<() => void>(() => { });
   const refreshAvailabilityRef = useRef<() => void>(() => { });
+  const availabilityCheckIn = hasSearchDates ? checkIn : initialStayDates?.checkIn ?? "";
+  const availabilityCheckOut = hasSearchDates ? checkOut : initialStayDates?.checkOut ?? "";
 
 
   useEffect(() => {
@@ -132,12 +146,6 @@ export default function RoomListing() {
 
   useEffect(() => {
     refreshAvailabilityRef.current = () => { };
-    if (!checkIn || !checkOut || checkOut <= checkIn) {
-      setAvailability(null);
-      setAvailabilityError("");
-      setIsSearching(false);
-      return;
-    }
 
     let active = true;
     let requestId = 0;
@@ -149,8 +157,8 @@ export default function RoomListing() {
 
       try {
         const results = await searchBooking({
-          checkIn,
-          checkOut,
+          checkIn: availabilityCheckIn,
+          checkOut: availabilityCheckOut,
           rooms: requestedRooms,
           adults,
           childAges: childAgesParam
@@ -185,7 +193,7 @@ export default function RoomListing() {
       window.removeEventListener("focus", refreshWhenVisible);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
-  }, [adults, checkIn, checkOut, childAgesParam, requestedRooms]);
+  }, [adults, availabilityCheckIn, availabilityCheckOut, childAgesParam, requestedRooms]);
 
   const availabilityByRoomId = useMemo(
     () => new Map(availability?.map((room) => [room.roomTypeId, room] as const) ?? []),
@@ -218,7 +226,7 @@ export default function RoomListing() {
         selectedTypes.includes(room.name);
 
       const matchesOccupancy =
-        room.maxOccupancy >= Math.ceil(totalGuests / requestedRooms);
+        !hasSearchDates || room.maxOccupancy >= Math.ceil(totalGuests / requestedRooms);
 
       const matchesPrice = room.priceForOne <= maxPrice;
 
@@ -244,7 +252,7 @@ export default function RoomListing() {
     return filtered;
 
   }, [
-    adults, childAgesParam, maxPrice, requestedRooms, roomsData, selectedTypes, sortBy
+    adults, childAgesParam, hasSearchDates, maxPrice, requestedRooms, roomsData, selectedTypes, sortBy
   ]);
 
   return (
@@ -257,7 +265,7 @@ export default function RoomListing() {
               <span className="rooms-status-spinner" aria-hidden="true" />
               Checking room availability...
             </div>
-            )}
+          )}
           <div className="rooms-listing-heading">
             <h1 id="rooms-title">Our Rooms</h1>
             <p>Find the perfect room for your stay</p>
@@ -322,61 +330,61 @@ export default function RoomListing() {
               )}
               {rooms.map((room) => {
                 const roomAvailability = availabilityByRoomId.get(room.id);
-                const hasSearchDates = Boolean(checkIn && checkOut && checkOut > checkIn);
-                const bookingDisabled = hasSearchDates && (
+                const hasAvailabilityDates = Boolean(availabilityCheckIn && availabilityCheckOut);
+                const bookingDisabled = hasAvailabilityDates && (
                   isSearching ||
                   Boolean(availabilityError) ||
                   !roomAvailability ||
                   roomAvailability.availableRooms < requestedRooms
                 );
-                const bookingUrl = `/book-now?roomTypeId=${room.id}&checkIn=${checkIn}&checkOut=${checkOut}&rooms=${requestedRooms}&adults=${adults}&ages=${childAgesParam}`;
+                const bookingUrl = `/book-now?roomTypeId=${room.id}&checkIn=${availabilityCheckIn}&checkOut=${availabilityCheckOut}&rooms=${requestedRooms}&adults=${adults}&ages=${childAgesParam}`;
 
                 return (
-                <article className="room-card" key={room.id}>
-                  <div className="room-card-image">
-                    <img src={room.image} alt={`${room.name} at Urban Stay`} />
-                  </div>
-                  <div className="room-card-content">
-                    <h2>{room.name}</h2>
-                    <p className="room-card-meta">
-                      <span className="room-card-person" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3" /><path d="M6 20v-2a6 6 0 0 1 12 0v2" /></svg>
-                      </span>
-                      Max {room.maxOccupancy} <span>&middot;</span> {room.totalRooms} on
-                    </p>
-                    <p className="room-card-description">{room.description}</p>
-                    <p className="room-card-wifi">
-                      {room.amenities.map((amenity, index) => (
-                        <span key={amenity}>{index > 0 ? " · " : ""}{amenity}</span>
-                      ))}
-                    </p>
-                    <p className="room-card-price"><strong>&#8377;{room.priceForOne.toLocaleString("en-IN")}</strong> <span>/night</span></p>
-                    <p className="room-card-availability">
-                      {checkIn && checkOut && checkOut > checkIn
-                        ? availabilityError
-                          ? "Availability unavailable"
-                          : isSearching && availability === null
-                            ? "Checking availability..."
-                            : `${roomAvailability?.availableRooms ?? 0} Rooms Available`
-                        : `${room.totalRooms} Rooms Total`}
-                    </p>
-                    <button
-                      type="button"
-                      className="room-card-button"
-                      disabled={bookingDisabled}
-                      onClick={() => {
-                        setIsNavigatingToBooking(true);
-                        window.location.assign(bookingUrl);
-                      }}
-                    >
-                      {hasSearchDates && isSearching
-                        ? "Checking Availability..."
-                        : bookingDisabled
-                          ? "Unavailable"
-                          : "Book Now"}
-                    </button>
-                  </div>
-                </article>
+                  <article className="room-card" key={room.id}>
+                    <div className="room-card-image">
+                      <img src={room.image} alt={`${room.name} at Urban Stay`} />
+                    </div>
+                    <div className="room-card-content">
+                      <h2>{room.name}</h2>
+                      <p className="room-card-meta">
+                        <span className="room-card-person" aria-hidden="true">
+                          <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3" /><path d="M6 20v-2a6 6 0 0 1 12 0v2" /></svg>
+                        </span>
+                        Max {room.maxOccupancy} <span>&middot;</span> {room.totalRooms} on
+                      </p>
+                      <p className="room-card-description">{room.description}</p>
+                      <p className="room-card-wifi">
+                        {room.amenities.map((amenity, index) => (
+                          <span key={amenity}>{index > 0 ? " · " : ""}{amenity}</span>
+                        ))}
+                      </p>
+                      <p className="room-card-price"><strong>&#8377;{room.priceForOne.toLocaleString("en-IN")}</strong> <span>/night</span></p>
+                      <p className="room-card-availability">
+                        {hasAvailabilityDates
+                          ? availabilityError
+                            ? "Availability unavailable"
+                            : isSearching && availability === null
+                              ? "Checking availability..."
+                              : `${roomAvailability?.availableRooms ?? 0} Rooms Available`
+                          : `${room.totalRooms} Rooms Total`}
+                      </p>
+                      <button
+                        type="button"
+                        className="room-card-button"
+                        disabled={bookingDisabled}
+                        onClick={() => {
+                          setIsNavigatingToBooking(true);
+                          window.location.assign(bookingUrl);
+                        }}
+                      >
+                        {hasAvailabilityDates && isSearching
+                          ? "Checking Availability..."
+                          : bookingDisabled
+                            ? "Unavailable"
+                            : "Book Now"}
+                      </button>
+                    </div>
+                  </article>
                 );
               })}
             </div>

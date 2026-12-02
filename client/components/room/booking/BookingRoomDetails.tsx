@@ -3,7 +3,15 @@ import roomData from "../../../utils/json/room.data.json";
 
 export const money = (amount: number) => "₹" + Math.round(amount).toLocaleString("en-IN");
 
-export default function BookingRoomDetails({ room, selectedRooms }: { room: Room; selectedRooms: number }) {
+export default function BookingRoomDetails({
+  room,
+  availableRooms,
+  availabilityError,
+}: {
+  room: Room;
+  availableRooms: number | null;
+  availabilityError: boolean;
+}) {
   const image = roomData.rooms.find((item) => item.name === room.name)?.image;
 
   return (
@@ -16,7 +24,13 @@ export default function BookingRoomDetails({ room, selectedRooms }: { room: Room
           <h2>{room.name}</h2>
           <p>{room.description}</p>
           <h3>{money(room.price)}<small> / night + taxes</small></h3>
-          <span className="available">{room.available - selectedRooms + 1} Rooms Available for your dates</span>
+          <span className="available">
+            {availabilityError
+              ? "Availability unavailable"
+              : availableRooms === null
+                ? "Checking availability..."
+                : `${availableRooms} Rooms Available for your dates`}
+          </span>
         </div>
       </section>
       <section className="room-details">
