@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Header from "@/components/layout/header";
+import UrbanStayLoader from "@/components/layout/UrbanStayLoader";
 import "../../styles/rooms.scss";
 
 type BookingDetails = {
@@ -45,7 +46,7 @@ const formatDate = (value: string) =>
 
 export default function MyBookingPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<UrbanStayLoader />}>
       <MyBookingContent />
     </Suspense>
   );
@@ -117,7 +118,7 @@ function MyBookingContent() {
           {error ? (
             <div className="warn" role="alert">{error}</div>
           ) : !booking ? (
-            <p role="status">Loading booking details...</p>
+            <UrbanStayLoader />
           ) : (
             <>
               <div className="confirmation-card">

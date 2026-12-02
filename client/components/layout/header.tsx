@@ -52,7 +52,7 @@ export default function Header() {
               </li>
             </ul>
           </nav>
-          <a className="book-button" href="/book-now">
+          <a className="book-button" href="/rooms">
             Book now
           </a>
         </div>

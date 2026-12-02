@@ -42,6 +42,7 @@ export default function RoomListing() {
   const [isNavigatingToBooking, setIsNavigatingToBooking] = useState(false);
   const [isLoadingRooms, setIsLoadingRooms] = useState(false);
   const reloadRoomsRef = useRef<() => void>(() => { });
+  const refreshAvailabilityRef = useRef<() => void>(() => { });
 
 
   useEffect(() => {
@@ -96,21 +97,30 @@ export default function RoomListing() {
       })();
     };
 
-    const refreshOnReturn = () => fetchRooms();
+    const refreshOnReturn = () => {
+      fetchRooms();
+      refreshAvailabilityRef.current();
+    };
+    const refreshOnPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) refreshOnReturn();
+    };
     reloadRoomsRef.current = fetchRooms;
     fetchRooms();
     window.addEventListener("popstate", refreshOnReturn);
-    window.addEventListener("pageshow", refreshOnReturn);
+    window.addEventListener("pageshow", refreshOnPageShow);
 
     return () => {
       active = false;
       window.removeEventListener("popstate", refreshOnReturn);
-      window.removeEventListener("pageshow", refreshOnReturn);
+      window.removeEventListener("pageshow", refreshOnPageShow);
     };
   }, []);
 
   useEffect(() => {
-    if (params.get("loader") === "1") reloadRoomsRef.current();
+    if (params.get("loader") === "1") {
+      reloadRoomsRef.current();
+      refreshAvailabilityRef.current();
+    }
   }, [params]);
 
   useEffect(() => {
@@ -121,6 +131,7 @@ export default function RoomListing() {
   }, [params]);
 
   useEffect(() => {
+    refreshAvailabilityRef.current = () => { };
     if (!checkIn || !checkOut || checkOut <= checkIn) {
       setAvailability(null);
       setAvailabilityError("");
@@ -162,6 +173,7 @@ export default function RoomListing() {
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") void refreshAvailability();
     };
+    refreshAvailabilityRef.current = () => { void refreshAvailability(); };
 
     void refreshAvailability();
     window.addEventListener("focus", refreshWhenVisible);
@@ -169,6 +181,7 @@ export default function RoomListing() {
 
     return () => {
       active = false;
+      refreshAvailabilityRef.current = () => { };
       window.removeEventListener("focus", refreshWhenVisible);
       document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
@@ -204,15 +217,6 @@ export default function RoomListing() {
         selectedTypes.length === 0 ||
         selectedTypes.includes(room.name);
 
-      const roomAvailability = availabilityByRoomId.get(room.id);
-
-      const matchesAvailability =
-        availability === null ||
-        (
-          roomAvailability !== undefined &&
-          roomAvailability.availableRooms >= requestedRooms
-        );
-
       const matchesOccupancy =
         room.maxOccupancy >= Math.ceil(totalGuests / requestedRooms);
 
@@ -220,7 +224,6 @@ export default function RoomListing() {
 
       return (
         matchesType &&
-        matchesAvailability &&
         matchesOccupancy &&
         matchesPrice
       );
@@ -241,7 +244,7 @@ export default function RoomListing() {
     return filtered;
 
   }, [
-    availability, availabilityByRoomId, adults, childAgesParam, maxPrice, requestedRooms, roomsData, selectedTypes, sortBy
+    adults, childAgesParam, maxPrice, requestedRooms, roomsData, selectedTypes, sortBy
   ]);
 
   return (
@@ -249,6 +252,12 @@ export default function RoomListing() {
       {(isNavigatingToBooking || isLoadingRooms) && <UrbanStayLoader />}
       <section className="rooms-listing" aria-labelledby="rooms-title">
         <div className="rooms-listing-inner">
+          {isSearching && (
+            <div className="rooms-status " role="status">
+              <span className="rooms-status-spinner" aria-hidden="true" />
+              Checking room availability...
+            </div>
+            )}
           <div className="rooms-listing-heading">
             <h1 id="rooms-title">Our Rooms</h1>
             <p>Find the perfect room for your stay</p>
@@ -296,12 +305,33 @@ export default function RoomListing() {
             </aside>
 
             <div className="rooms-grid" aria-live="polite">
-              {isSearching && <p role="status">Checking room availability...</p>}
               {availabilityError && <p role="alert">{availabilityError}</p>}
-              {!isSearching && !availabilityError && rooms.length === 0 && (
-                <p>No rooms are available for your selected dates and room count.</p>
+              {!isSearching && !isLoadingRooms && !availabilityError && rooms.length === 0 && (
+                <div className="rooms-empty">
+                  <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <rect x="14" y="8" width="36" height="48" rx="2" />
+                    <path d="M20 16h6v6h-6zM29 16h6v6h-6zM38 16h6v6h-6zM20 27h6v6h-6zM29 27h6v6h-6zM38 27h6v6h-6z" />
+                    <path d="M27 56V44h10v12M8 56h48" />
+                  </svg>
+                  <h3>No rooms available</h3>
+                  <p>
+                    We couldn't find a room for your selected dates and guests.
+                    Try different dates or add another room.
+                  </p>
+                </div>
               )}
-              {rooms.map((room) => (
+              {rooms.map((room) => {
+                const roomAvailability = availabilityByRoomId.get(room.id);
+                const hasSearchDates = Boolean(checkIn && checkOut && checkOut > checkIn);
+                const bookingDisabled = hasSearchDates && (
+                  isSearching ||
+                  Boolean(availabilityError) ||
+                  !roomAvailability ||
+                  roomAvailability.availableRooms < requestedRooms
+                );
+                const bookingUrl = `/book-now?roomTypeId=${room.id}&checkIn=${checkIn}&checkOut=${checkOut}&rooms=${requestedRooms}&adults=${adults}&ages=${childAgesParam}`;
+
+                return (
                 <article className="room-card" key={room.id}>
                   <div className="room-card-image">
                     <img src={room.image} alt={`${room.name} at Urban Stay`} />
@@ -327,18 +357,28 @@ export default function RoomListing() {
                           ? "Availability unavailable"
                           : isSearching && availability === null
                             ? "Checking availability..."
-                            : `${availabilityByRoomId.get(room.id)?.availableRooms ?? 0} Rooms Available`
+                            : `${roomAvailability?.availableRooms ?? 0} Rooms Available`
                         : `${room.totalRooms} Rooms Total`}
                     </p>
-                    <a
+                    <button
+                      type="button"
                       className="room-card-button"
-                      href={`/book-now?roomTypeId=${room.id}&checkIn=${checkIn}&checkOut=${checkOut}&rooms=${requestedRooms}&adults=${adults}&ages=${childAgesParam}`}
-                      onClick={() => setIsNavigatingToBooking(true)}
+                      disabled={bookingDisabled}
+                      onClick={() => {
+                        setIsNavigatingToBooking(true);
+                        window.location.assign(bookingUrl);
+                      }}
                     >
-                      Book Now
-                    </a>                  </div>
+                      {hasSearchDates && isSearching
+                        ? "Checking Availability..."
+                        : bookingDisabled
+                          ? "Unavailable"
+                          : "Book Now"}
+                    </button>
+                  </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -376,7 +416,7 @@ export default function RoomListing() {
           <h2>Contact &amp; Policies</h2>
           <p>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z" /></svg>
-            <a href={contact.phoneUrl}>+91 {contact.phone.replace("0452 ", "")}</a>
+            <a href={contact.phoneUrl}>{contact.phone}</a>
             <span> &middot; (Add address, email and map link)</span>
           </p>
           <p>Policies: <strong>Check-in</strong> from 1:00 PM. <strong>Check-out</strong> by 11:00 AM. <strong>Valid photo ID</strong> is required. <strong>Children under below 8 stay free</strong>. Extra guest charges apply per room.</p>
