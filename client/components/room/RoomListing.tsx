@@ -76,35 +76,48 @@ export default function RoomListing() {
     }
 
     let active = true;
-    setIsSearching(true);
-    setAvailabilityError("");
+    let requestId = 0;
+    const refreshAvailability = async () => {
+      const currentRequestId = ++requestId;
+      setIsSearching(true);
+      setAvailability(null);
+      setAvailabilityError("");
 
-    searchBooking({
-      checkIn,
-      checkOut,
-      rooms: requestedRooms,
-      adults,
-      childAges: childAgesParam
-        ? childAgesParam.split(",").map(Number).filter((age) => Number.isFinite(age))
-        : [],
-    })
-      .then((results) => {
-        if (active) setAvailability(results);
-      })
-      .catch((error: unknown) => {
-        if (active) {
+      try {
+        const results = await searchBooking({
+          checkIn,
+          checkOut,
+          rooms: requestedRooms,
+          adults,
+          childAges: childAgesParam
+            ? childAgesParam.split(",").map(Number).filter((age) => Number.isFinite(age))
+            : [],
+        });
+        if (active && currentRequestId === requestId) setAvailability(results);
+      } catch (error: unknown) {
+        if (active && currentRequestId === requestId) {
           setAvailability([]);
           setAvailabilityError(
             error instanceof Error ? error.message : "Could not check room availability.",
           );
         }
-      })
-      .finally(() => {
-        if (active) setIsSearching(false);
-      });
+      } finally {
+        if (active && currentRequestId === requestId) setIsSearching(false);
+      }
+    };
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshAvailability();
+    };
+
+    void refreshAvailability();
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
 
     return () => {
       active = false;
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, [adults, checkIn, checkOut, childAgesParam, requestedRooms]);
 
@@ -175,7 +188,7 @@ export default function RoomListing() {
     return filtered;
 
   }, [
-    availability,availabilityByRoomId, adults,childAgesParam,maxPrice,requestedRooms, roomsData,selectedTypes,sortBy
+    availability, availabilityByRoomId, adults, childAgesParam, maxPrice, requestedRooms, roomsData, selectedTypes, sortBy
   ]);
 
   return (
@@ -255,7 +268,13 @@ export default function RoomListing() {
                     </p>
                     <p className="room-card-price"><strong>&#8377;{room.priceForOne.toLocaleString("en-IN")}</strong> <span>/night</span></p>
                     <p className="room-card-availability">
-                      {availabilityByRoomId.get(room.id)?.availableRooms ?? room.totalRooms} Rooms Available
+                      {checkIn && checkOut && checkOut > checkIn
+                        ? availabilityError
+                          ? "Availability unavailable"
+                          : isSearching && availability === null
+                            ? "Checking availability..."
+                            : `${availabilityByRoomId.get(room.id)?.availableRooms ?? 0} Rooms Available`
+                        : `${room.totalRooms} Rooms Total`}
                     </p>
                     <a
                       className="room-card-button"

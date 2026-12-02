@@ -83,7 +83,7 @@ ${receipt.paidAt ? `<strong>Paid at:</strong> ${escapeHtml(new Date(receipt.paid
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function BookingConfirmation({ booking, room, receipt, onView }: { booking: Booking; room: Room; receipt?: PaymentReceipt | null; onView: () => void }) {
+export function BookingConfirmation({ booking, room, receipt, receiptEmailSent, onView }: { booking: Booking; room: Room; receipt?: PaymentReceipt | null; receiptEmailSent?: boolean | null; onView: () => void }) {
   const isPaid = booking.paymentStatus === "PAID";
   const [receiptError, setReceiptError] = useState("");
 
@@ -119,6 +119,13 @@ export function BookingConfirmation({ booking, room, receipt, onView }: { bookin
         <button type="button" className="continue-btn" onClick={handleReceiptDownload}>
           Download {isPaid ? "Payment" : "Booking"} Receipt
         </button>
+      )}
+      {receiptEmailSent !== null && receiptEmailSent !== undefined && (
+        <p role="status">
+          {receiptEmailSent
+            ? `${isPaid ? "Payment" : "Booking"} receipt emailed to ${booking.email}.`
+            : `We could not email the ${isPaid ? "payment" : "booking"} receipt. You can download it here.`}
+        </p>
       )}
       {receiptError && <p role="alert" className="warn">{receiptError}</p>}
       <button type="button" className="continue-btn" onClick={onView}>View My Booking</button>

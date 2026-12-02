@@ -2,6 +2,7 @@
 import { randomUUID } from "crypto";
 import { bookingRepository } from "./booking.repository";
 import { bookingAvailabilityService } from "./booking-availability.service";
+import { sendBookingReceiptEmail } from "@/lib/receipt-email";
 
 import {
     CreateBookingInput,
@@ -192,7 +193,41 @@ class BookingService {
             rooms,
         };
 
-        return bookingRepository.create(bookingData);
+        const booking = await bookingRepository.create(bookingData);
+        let receiptEmailSent: boolean | null = null;
+
+        if (booking.paymentType === "OFFLINE") {
+            const groupedRooms = new Map<string, { quantity: number; amount: number }>();
+            for (const room of booking.bookingRooms) {
+                const current = groupedRooms.get(room.roomTypeName) ?? { quantity: 0, amount: 0 };
+                current.quantity += 1;
+                current.amount += Number(room.totalPrice);
+                groupedRooms.set(room.roomTypeName, current);
+            }
+
+            try {
+                receiptEmailSent = await sendBookingReceiptEmail({
+                    bookingNumber: booking.bookingNumber,
+                    guestName: booking.guestName,
+                    guestEmail: booking.guestEmail,
+                    checkIn: booking.checkIn.toISOString().slice(0, 10),
+                    checkOut: booking.checkOut.toISOString().slice(0, 10),
+                    rooms: Array.from(groupedRooms, ([name, details]) => ({ name, ...details })),
+                    subtotal: Number(booking.subtotal),
+                    discountAmount: Number(booking.discountAmount),
+                    taxAmount: Number(booking.taxAmount),
+                    totalAmount: Number(booking.totalAmount),
+                    paymentStatus: "UNPAID",
+                    paymentMethod: "Pay at Hotel",
+                    paidAmount: 0,
+                    balanceDue: Number(booking.totalAmount),
+                });
+            } catch (error) {
+                console.error("Booking receipt email failed:", error);
+            }
+        }
+
+        return { ...booking, receiptEmailSent };
     }
     private async validateRoomAvailability(
         checkIn: string,

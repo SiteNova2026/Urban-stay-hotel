@@ -42,6 +42,7 @@ type VerifyResponse = {
     message?: string;
     data?: {
         receipt: PaymentReceipt;
+        receiptEmailSent?: boolean;
     };
 };
 
@@ -228,6 +229,7 @@ function RoomsPageContent() {
     const [booking, setBooking] = useState<Booking | null>(null);
     const [pendingOnlineBooking, setPendingOnlineBooking] = useState<PendingOnlineBooking | null>(null);
     const [paymentReceipt, setPaymentReceipt] = useState<PaymentReceipt | null>(null);
+    const [receiptEmailSent, setReceiptEmailSent] = useState<boolean | null>(null);
 
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [isBooking, setIsBooking] = useState(false);
@@ -236,11 +238,18 @@ function RoomsPageContent() {
         if (!booking) return;
 
         const timeout = window.setTimeout(() => {
-            router.replace("/rooms");
+            const params = new URLSearchParams({
+                checkIn,
+                checkOut,
+                rooms: String(rooms),
+                adults: String(adults),
+                ages: childAges.join(","),
+            });
+            router.replace(`/rooms?${params.toString()}`);
         }, 5 * 60 * 1000);
 
         return () => window.clearTimeout(timeout);
-    }, [booking, router]);
+    }, [adults, booking, checkIn, checkOut, childAges, rooms, router]);
 
     if (room === null) {
         return (
@@ -502,6 +511,7 @@ function RoomsPageContent() {
                     };
                     setBooking(newBooking);
                     setPaymentReceipt(offlineReceipt);
+                    setReceiptEmailSent(result.receiptEmailSent ?? false);
                     setStep(5);
                     void downloadPaymentReceipt(offlineReceipt).catch((error: unknown) => {
                         console.error("Booking receipt download failed:", error);
@@ -577,6 +587,7 @@ function RoomsPageContent() {
                             total: receipt.totalAmount,
                         });
                         setPaymentReceipt(receipt);
+                        setReceiptEmailSent(verifyResult.data.receiptEmailSent ?? false);
                         setPendingOnlineBooking(null);
                         setStep(5);
                         void downloadPaymentReceipt(receipt).catch((error: unknown) => {
@@ -803,6 +814,7 @@ function RoomsPageContent() {
                             booking={booking}
                             room={selectedRoom}
                             receipt={paymentReceipt}
+                            receiptEmailSent={receiptEmailSent}
                             onView={() => router.push(`/my-booking/${booking.bookingId}`)}
                         />
                     )}

@@ -3,6 +3,7 @@ import { razorpay } from "@/lib/razorpay";
 import { paymentRepository } from "./payment.repository";
 import crypto from "crypto";
 import { VerifyPaymentInput } from "./payment.validation";
+import { sendBookingReceiptEmail } from "@/lib/receipt-email";
 
 class PaymentService {
 
@@ -174,10 +175,19 @@ class PaymentService {
                 throw new Error("Booking not found");
             }
 
+            const receipt = this.createReceipt(booking, payment);
+            let receiptEmailSent = false;
+            try {
+                receiptEmailSent = await sendBookingReceiptEmail(receipt);
+            } catch (error) {
+                console.error("Payment receipt email retry failed:", error);
+            }
+
             return {
                 verified: true,
                 message: "Payment already verified",
-                receipt: this.createReceipt(booking, payment),
+                receipt,
+                receiptEmailSent,
             };
         }
 
@@ -233,6 +243,14 @@ class PaymentService {
             throw new Error("Confirmed booking details could not be loaded");
         }
 
+        const receipt = this.createReceipt(confirmation.booking, confirmation.payment);
+        let receiptEmailSent = false;
+        try {
+            receiptEmailSent = await sendBookingReceiptEmail(receipt);
+        } catch (error) {
+            console.error("Payment receipt email failed:", error);
+        }
+
         return {
             verified: true,
             message: confirmation.alreadyConfirmed
@@ -243,7 +261,8 @@ class PaymentService {
             bookingId: data.bookingId,
             bookingStatus: "CONFIRMED",
             paymentStatus: "PAID",
-            receipt: this.createReceipt(confirmation.booking, confirmation.payment),
+            receipt,
+            receiptEmailSent,
         };
     }
 

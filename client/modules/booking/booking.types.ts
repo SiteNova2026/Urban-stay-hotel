@@ -86,5 +86,6 @@ export type CreateBookingResponse = {
         paymentStatus: string;
         paymentType: "ONLINE" | "OFFLINE";
         totalAmount: number;
+        receiptEmailSent?: boolean | null;
     };
 };
