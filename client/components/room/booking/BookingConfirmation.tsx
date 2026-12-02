@@ -9,7 +9,7 @@ export function BookingConfirmation({ booking, room, onView }: { booking: Bookin
       <div className="confirmation-tick">✓</div><h2>Booking Confirmed!</h2><p>Your booking details have been saved successfully.</p>
       <div className="confirmation-card">
         <div><span>Booking ID</span><b>{booking.id}</b></div><div><span>Guest</span><b>{booking.name}</b></div><div><span>Email</span><b>{booking.email}</b></div><div><span>Room</span><b>{room.name} × {booking.rooms}</b></div>
-        <div><span>Check-in</span><b>{formatDate(booking.checkIn)}</b></div><div><span>Check-out</span><b>{formatDate(booking.checkOut)}</b></div><div><span>Guests</span><b>{booking.adults} Adults, {booking.children} Children</b></div>
+        <div><span>Check-in</span><b>{formatDate(booking.checkIn)}</b></div><div><span>Check-out</span><b>{formatDate(booking.checkOut)}</b></div><div><span>Guests</span><b>{booking.adults} Adult{booking.adults === 1 ? "" : "s"}{booking.children > 0 && `, ${booking.children} Child${booking.children === 1 ? "" : "ren"}`}</b></div>
         {booking.gstin && <><div><span>GSTIN</span><b>{booking.gstin}</b></div><div><span>Business</span><b>{booking.businessName}</b></div></>}
         <div><span>Payment</span><b>{booking.payment === "hotel" ? "Pay at Hotel" : "Payment details entered (not gateway-verified)"}</b></div>
         <div className="confirmation-total"><span>Total Amount</span><strong>{money(booking.total)}</strong></div>

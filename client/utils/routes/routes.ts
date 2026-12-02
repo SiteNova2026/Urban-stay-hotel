@@ -3,8 +3,8 @@ export const ROUTES = {
 
 ROOMLISTING : "/api/rooms",
 SEARCH_BOOKING: "/api/booking/availability",
-GET_BOOKING_BY_ID : (id: string) => `/api/bookings/${id}`,
-GET_BOOKING_BY_NUMBER : (bookingNumber: string) => `/api/bookings/booking-number/${bookingNumber}`,
+GET_ROOM_BY_ID : (id: string) => `/api/rooms/${id}`,
+CREATE_BOOKING : "/api/booking",
 
 
 

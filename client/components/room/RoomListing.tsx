@@ -255,8 +255,12 @@ export default function RoomListing() {
                     <p className="room-card-availability">
                       {availabilityByRoomId.get(room.id)?.availableRooms ?? room.totalRooms} Rooms Available
                     </p>
-                    <a className="room-card-button" href="/book-now">Book Now</a>
-                  </div>
+                    <a
+                      className="room-card-button"
+                      href={`/book-now?roomTypeId=${room.id}&checkIn=${checkIn}&checkOut=${checkOut}&rooms=${requestedRooms}&adults=${adults}&ages=${childAgesParam}`}
+                    >
+                      Book Now
+                    </a>                  </div>
                 </article>
               ))}
             </div>

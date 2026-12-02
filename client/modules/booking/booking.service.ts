@@ -76,7 +76,7 @@ class BookingService {
                 age => age > 8
             ).length;
 
-            const occupancy = room.adults + chargeableChildren;
+            const occupancy = room.adults + room.childAges.length;
 
             if (occupancy > roomType.maxOccupancy) {
                 throw new Error(
@@ -211,9 +211,13 @@ class BookingService {
                 throw new Error("Room type is unavailable");
             }
 
-            if (roomType.availableRooms < 1) {
+            const requestedQuantity = requestedRooms.filter(
+                (item) => item.roomTypeId === room.roomTypeId
+            ).length;
+
+            if (roomType.availableRooms < requestedQuantity) {
                 throw new Error(
-                    `No ${roomType.roomTypeName} rooms available`
+                    `Only ${roomType.availableRooms} ${roomType.roomTypeName} rooms available`
                 );
             }
         }

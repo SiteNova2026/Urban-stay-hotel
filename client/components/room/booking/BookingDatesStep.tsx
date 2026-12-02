@@ -1,15 +1,89 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import type { Room } from "./types";
 import { BookingPriceSummary } from "./BookingSteps";
 
-const getDateFromDate = (date: string, days: number) => {
-  const next = new Date(date + "T00:00:00");
-  next.setDate(next.getDate() + days);
-  return [
-    next.getFullYear(),
-    String(next.getMonth() + 1).padStart(2, "0"),
-    String(next.getDate()).padStart(2, "0"),
-  ].join("-");
+const formatDate = (date: Date) => [
+  date.getFullYear(),
+  String(date.getMonth() + 1).padStart(2, "0"),
+  String(date.getDate()).padStart(2, "0"),
+].join("-");
+
+const parseDate = (value: string) => new Date(`${value}T00:00:00`);
+
+const startOfMonth = (value: string) => {
+  const date = parseDate(value);
+  return new Date(date.getFullYear(), date.getMonth(), 1);
 };
+
+const addMonths = (date: Date, amount: number) =>
+  new Date(date.getFullYear(), date.getMonth() + amount, 1);
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function CalendarMonth({
+  month,
+  today,
+  checkIn,
+  checkOut,
+  hover,
+  onPick,
+  onHover,
+}: {
+  month: Date;
+  today: string;
+  checkIn: string;
+  checkOut: string;
+  hover: string;
+  onPick: (date: string) => void;
+  onHover: (date: string) => void;
+}) {
+  const firstDay = new Date(month.getFullYear(), month.getMonth(), 1);
+  const dayCount = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const days: (string | null)[] = Array(firstDay.getDay()).fill(null);
+
+  for (let day = 1; day <= dayCount; day++) {
+    days.push(formatDate(new Date(month.getFullYear(), month.getMonth(), day)));
+  }
+
+  const rangeEnd = checkOut || (checkIn && hover > checkIn ? hover : "");
+
+  return (
+    <div className="cal-month">
+      <h4>{month.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</h4>
+      <div className="cal-grid cal-weekdays">
+        {WEEKDAYS.map((day) => <span key={day}>{day}</span>)}
+      </div>
+      <div className="cal-grid">
+        {days.map((day, index) => {
+          if (!day) return <span key={`empty-${index}`} />;
+
+          const classes = [
+            "cal-day",
+            day === today && "is-today",
+            day === checkIn && "is-start",
+            day === checkOut && "is-end",
+            checkIn && rangeEnd && day > checkIn && day < rangeEnd && "in-range",
+          ].filter(Boolean).join(" ");
+
+          return (
+            <button
+              key={day}
+              type="button"
+              className={classes}
+              disabled={day < today}
+              onClick={() => onPick(day)}
+              onMouseEnter={() => onHover(day)}
+            >
+              {parseDate(day).getDate()}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 type Props = {
   today: string;
@@ -62,17 +136,75 @@ export default function BookingDatesStep({
   onChildrenChange,
   onRoomsChange,
 }: Props) {
+  const dateGridRef = useRef<HTMLDivElement>(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const [selectingCheckout, setSelectingCheckout] = useState(false);
+  const [hover, setHover] = useState("");
+  const [view, setView] = useState(() => startOfMonth(checkIn || today));
+
+  const openCalendar = () => {
+    setView(startOfMonth(checkIn || today));
+    setSelectingCheckout(false);
+    setCalendarOpen(true);
+  };
+
+  useEffect(() => {
+    const handlePointerDown = (event: MouseEvent) => {
+      if (dateGridRef.current && !dateGridRef.current.contains(event.target as Node)) {
+        setCalendarOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCalendarOpen(false);
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  const pickDate = (date: string) => {
+    if (!selectingCheckout || date <= checkIn) {
+      onDateChange(date, "in");
+      setSelectingCheckout(true);
+      return;
+    }
+
+    onDateChange(date, "out");
+    setSelectingCheckout(false);
+    setCalendarOpen(false);
+    setHover("");
+  };
+
+  const canGoToPreviousMonth =
+    view > startOfMonth(today || formatDate(new Date()));
+  const displayedCheckOut = selectingCheckout ? "" : checkOut;
+
   return (
     <>
-      <div className="date-grid">
+      <div className="date-grid" ref={dateGridRef}>
         <div className="booking-box">
           <label>Check-in</label>
-          <input
-            type="date"
-            min={today}
-            value={checkIn}
-            onChange={(event) => onDateChange(event.target.value, "in")}
-          />
+          <button
+            type="button"
+            className="booking-search-trigger booking-date-trigger"
+            aria-expanded={calendarOpen}
+            onClick={openCalendar}
+          >
+            <span>
+              {checkIn
+                ? parseDate(checkIn).toLocaleDateString("en-IN", {
+                    weekday: "short",
+                    day: "2-digit",
+                    month: "short",
+                  })
+                : "Select date"}
+            </span>
+            <CalendarIcon />
+          </button>
           <small>
             {new Date(checkIn + "T00:00:00").toLocaleDateString("en-IN", {
               weekday: "long",
@@ -82,12 +214,23 @@ export default function BookingDatesStep({
 
         <div className="booking-box">
           <label>Check-out</label>
-          <input
-            type="date"
-            min={getDateFromDate(checkIn, 1)}
-            value={checkOut}
-            onChange={(event) => onDateChange(event.target.value, "out")}
-          />
+          <button
+            type="button"
+            className="booking-search-trigger booking-date-trigger"
+            aria-expanded={calendarOpen}
+            onClick={openCalendar}
+          >
+            <span>
+              {checkOut
+                ? parseDate(checkOut).toLocaleDateString("en-IN", {
+                    weekday: "short",
+                    day: "2-digit",
+                    month: "short",
+                  })
+                : "Select date"}
+            </span>
+            <CalendarIcon />
+          </button>
           <small>
             {new Date(checkOut + "T00:00:00").toLocaleDateString("en-IN", {
               weekday: "long",
@@ -101,6 +244,61 @@ export default function BookingDatesStep({
             🌙 {nights} Night{nights > 1 ? "s" : ""}
           </strong>
         </div>
+
+        {calendarOpen && (
+          <div
+            className="booking-calendar booking-step-calendar"
+            role="dialog"
+            aria-label="Select check-in and check-out dates"
+            onMouseLeave={() => setHover("")}
+          >
+            <div className="cal-nav">
+              <button
+                type="button"
+                onClick={() => setView(addMonths(view, -1))}
+                disabled={!canGoToPreviousMonth}
+                aria-label="Previous month"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={() => setView(addMonths(view, 1))}
+                aria-label="Next month"
+              >
+                ›
+              </button>
+            </div>
+            <div className="cal-months">
+              <CalendarMonth
+                month={view}
+                today={today}
+                checkIn={checkIn}
+                checkOut={displayedCheckOut}
+                hover={hover}
+                onPick={pickDate}
+                onHover={setHover}
+              />
+              <CalendarMonth
+                month={addMonths(view, 1)}
+                today={today}
+                checkIn={checkIn}
+                checkOut={displayedCheckOut}
+                hover={hover}
+                onPick={pickDate}
+                onHover={setHover}
+              />
+            </div>
+            <div className="cal-footer">
+              <span>
+                {selectingCheckout
+                  ? "Select check-out date"
+                  : `${nights} night${nights === 1 ? "" : "s"}`}
+              </span>
+              <button type="button" onClick={() => setCalendarOpen(false)}>Done</button>
+            </div>
+          </div>
+        )}
       </div>
 
       <h3 className="booking-bottom-h3">Guests &amp; Rooms</h3>
@@ -206,5 +404,14 @@ export default function BookingDatesStep({
         />
       </div>
     </>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18" />
+    </svg>
   );
 }

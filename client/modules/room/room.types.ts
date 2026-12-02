@@ -34,6 +34,7 @@ export interface ApiRoom {
     priceForThree: number | string | null;
     extraPersonCharge: number | string;
     description: string | null;
+    amenities?: string[];
 }
 
 export interface RoomSearchInput {
@@ -43,3 +44,39 @@ export interface RoomSearchInput {
     adults: number;
     childAges: number[];
 }
+
+export type Room = {
+    name: string;
+    price: number;
+    guests: number;
+    size: number;
+    available: number;
+    bed: string;
+    description: string;
+    amenities: string[];
+};
+
+
+export type RoomListingResponse = {
+  success: boolean;
+  message: string;
+  data?: ApiRoom[];
+};
+
+export type RoomAvailability = {
+  roomTypeId: string;
+  roomTypeName: string;
+  maxOccupancy: number;
+  totalRooms: number;
+  bookedRooms: number;
+  availableRooms: number;
+  priceForOne: number;
+  priceForTwo: number | null;
+  priceForThree: number | null;
+};
+
+export type RoomSearchResponse = {
+  success: boolean;
+  message: string;
+  data?: RoomAvailability[];
+};

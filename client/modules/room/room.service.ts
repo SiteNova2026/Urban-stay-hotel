@@ -8,7 +8,7 @@ class RoomService{
 
     async getActiveRoomById(id: string){
         const room = await roomRepository.findActiveById(id);
-        if (room){
+        if (!room){
             throw new Error("The Room is not found");
         }
         return room;

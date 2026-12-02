@@ -75,4 +75,15 @@ export interface CreateBookingRepositoryInput {
     }[];
 }
 
-
+export type CreateBookingResponse = {
+    success: boolean;
+    message: string;
+    data?: {
+        id: string;
+        bookingNumber: string;
+        status: string;
+        paymentStatus: string;
+        paymentType: "ONLINE" | "OFFLINE";
+        totalAmount: number;
+    };
+};

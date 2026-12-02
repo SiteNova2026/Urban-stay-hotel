@@ -1,30 +1,7 @@
 import { bookingApi } from "../axios/axios"
 import { ROUTES } from "../routes/routes"
-import type { ApiRoom, RoomSearchInput } from "../../modules/room/room.types"
-
-type RoomListingResponse = {
-  success: boolean;
-  message: string;
-  data?: ApiRoom[];
-};
-
-export type RoomAvailability = {
-  roomTypeId: string;
-  roomTypeName: string;
-  maxOccupancy: number;
-  totalRooms: number;
-  bookedRooms: number;
-  availableRooms: number;
-  priceForOne: number;
-  priceForTwo: number | null;
-  priceForThree: number | null;
-};
-
-type RoomSearchResponse = {
-  success: boolean;
-  message: string;
-  data?: RoomAvailability[];
-};
+import type { ApiRoom, RoomSearchInput, RoomListingResponse, RoomAvailability, RoomSearchResponse } from "../../modules/room/room.types"
+import type { CreateBookingInput, CreateBookingResponse } from "../../modules/booking/booking.types";
 
 export const roomListing = async (): Promise<ApiRoom[]> => {
   try {
@@ -65,3 +42,39 @@ export const searchBooking = async (data: RoomSearchInput): Promise<RoomAvailabi
     throw error;
   }
 }
+
+
+export const getRoomById = async (id: string): Promise<ApiRoom | null> => {
+  try {
+    const response = await bookingApi.get<{ success: boolean; message: string; data?: ApiRoom }>(
+      ROUTES.GET_ROOM_BY_ID(id),
+    );
+    if (!response.data.success || !response.data.data) {
+      throw new Error(response.data.message || "Invalid room listing response");
+    }
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching room by ID:", error);
+    throw error;
+  }
+};
+
+export const createBooking = async (
+  data: CreateBookingInput
+): Promise<CreateBookingResponse["data"]> => {
+  try {
+    const response = await bookingApi.post<CreateBookingResponse>(
+      ROUTES.CREATE_BOOKING,
+      data
+    );
+
+    if (!response.data.success || !response.data.data) {
+      throw new Error(response.data.message || "Booking creation failed");
+    }
+
+    return response.data.data;
+  } catch (error) {
+    console.error("Error creating booking:", error);
+    throw error;
+  }
+};

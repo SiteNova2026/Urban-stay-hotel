@@ -1,5 +1,6 @@
 import type { Room } from "./types";
 import { BookingPriceSummary } from "./BookingSteps";
+import roomData from "../../../utils/json/room.data.json";
 
 const formatDate = (date: string) =>
   new Date(date + "T00:00:00").toLocaleDateString("en-IN", {
@@ -36,15 +37,19 @@ type Props = {
 };
 
 export default function BookingReviewStep(props: Props) {
+  const image = roomData.rooms.find((item) => item.name === props.room.name)?.image;
+
   return (
     <section className="next-step">
       <h3>Booking Summary</h3>
 
       <div className="review-card">
-        <div className="review-image"></div>
+        <div className="review-image">
+          {image && <img src={image} alt={`${props.room.name} at Urban Stay`} />}
+        </div>
         <div>
           <b>{props.room.name}</b>
-          <small>{props.nights} Nights · {props.adults} Adults · {props.children} Children · {props.rooms} Rooms</small>
+          <small>{props.nights} Nights · {props.adults} Adult{props.adults === 1 ? "" : "s"}{props.children > 0 && ` · ${props.children} Child${props.children === 1 ? "" : "ren"}`} · {props.rooms} Room{props.rooms === 1 ? "" : "s"}</small>
           <small>{formatDate(props.checkIn)} – {formatDate(props.checkOut)}</small>
         </div>
       </div>

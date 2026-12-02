@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Header from "@/components/layout/header";
 import BookingRoomDetails, { money } from "@/components/room/booking/BookingRoomDetails";
 import { BookingStepIndicator } from "@/components/room/booking/BookingSteps";
@@ -11,6 +11,11 @@ import BookingDatesStep from "@/components/room/booking/BookingDatesStep";
 import BookingContactStep from "@/components/room/booking/BookingContactStep";
 import BookingReviewStep from "@/components/room/booking/BookingReviewStep";
 import BookingPaymentStep from "@/components/room/booking/BookingPaymentStep";
+import { useSearchParams } from "next/navigation";
+import { getRoomById, createBooking } from "@/utils/api/bookingapi";
+import type { Room } from "@/components/room/booking/types";
+import type { CreateBookingInput } from "../../modules/booking/booking.types";
+
 
 const getDate = (days: number) => {
     const date = new Date();
@@ -22,28 +27,87 @@ const getDate = (days: number) => {
     ].join("-");
 };
 
-const ROOM = {
-    name: "Single Room",
-    price: 2000,
-    guests: 1,
-    size: 120,
-    available: 5,
-    bed: "1 Single bed",
-    description: "Cozy and comfortable room perfect for solo travelers.",
-    amenities: ["WiFi", "AC", "TV", "Hot water", "Daily housekeeping", "Free toiletries"],
-};
 
-export default function RoomsPage() {
+function RoomsPageContent() {
     // Booking dates
+    const searchParams = useSearchParams();
+    const roomTypeId = searchParams.get("roomTypeId");
     const [today, setToday] = useState("");
     const [checkIn, setCheckIn] = useState("");
     const [checkOut, setCheckOut] = useState("");
+    const [room, setRoom] = useState<Room | null>(null);
+    const [roomError, setRoomError] = useState("");
+    const [childAges, setChildAges] = useState<number[]>([]);
 
     useEffect(() => {
         setToday(getDate(0));
-        setCheckIn(getDate(1));
-        setCheckOut(getDate(3));
-    }, []);
+
+        const urlCheckIn = searchParams.get("checkIn");
+        const urlCheckOut = searchParams.get("checkOut");
+        const urlRooms = Number(searchParams.get("rooms") || 1);
+        const urlAdults = Number(searchParams.get("adults") || 1);
+
+        const urlAges = (searchParams.get("ages") || "")
+            .split(",")
+            .filter(Boolean)
+            .map(Number)
+            .filter((age) => Number.isInteger(age) && age >= 0 && age <= 17);
+
+        setCheckIn(urlCheckIn || getDate(1));
+        setCheckOut(urlCheckOut || getDate(3));
+        setRooms(urlRooms);
+        setAdults(urlAdults);
+        setChildren(urlAges.length);
+        setChildAges(urlAges);
+    }, [searchParams]);
+
+    useEffect(() => {
+        if (!roomTypeId) {
+            setRoomError("Room type was not selected.");
+            return;
+        }
+
+        let active = true;
+
+        const fetchRoom = async () => {
+            setRoomError("");
+            try {
+                const apiRoom = await getRoomById(roomTypeId);
+                if (!active) return;
+
+                if (!apiRoom) {
+                    setRoomError("This room type could not be found.");
+                    setRoom(null);
+                    return;
+                }
+
+                setRoom({
+                    name: apiRoom.name,
+                    price: Number(apiRoom.priceForOne),
+                    guests: apiRoom.maxOccupancy,
+                    size: 120,
+                    available: apiRoom.totalRooms,
+                    bed: apiRoom.name.toLowerCase().includes("double")
+                        ? "1 Double bed"
+                        : "1 King bed",
+                    description: apiRoom.description ?? "Comfortable and well-equipped accommodation.",
+                    amenities: ["WiFi", "AC", "TV", "Hot water", "Daily housekeeping", "Free toiletries"],
+                });
+            } catch (error) {
+                if (active) {
+                    setRoom(null);
+                    setRoomError(
+                        error instanceof Error ? error.message : "Could not load this room."
+                    );
+                }
+            }
+        };
+
+        fetchRoom();
+        return () => {
+            active = false;
+        };
+    }, [roomTypeId]);
 
     // Guests
     const [adults, setAdults] = useState(1);
@@ -82,6 +146,57 @@ export default function RoomsPage() {
     const [booking, setBooking] = useState<Booking | null>(null);
 
     const [bookings, setBookings] = useState<Booking[]>([]);
+    const [isBooking, setIsBooking] = useState(false);
+
+    if (room === null) {
+        return (
+            <>
+                <Header />
+                <main className="booking-page">
+                    <div className="booking-container">
+                        <div className="booking-heading">
+                            <a href="/rooms" className="back-link">Back to rooms</a>
+                            <h1>Book Your Stay</h1>
+                        </div>
+                        <div className={roomError ? "warn" : ""} role={roomError ? "alert" : "status"}>
+                            {roomError || "Loading room details..."}
+                        </div>
+                    </div>
+                </main>
+            </>
+        );
+    }
+
+    const selectedRoom = room;
+
+    const distributeGuests = () => {
+        const allocations = Array.from({ length: rooms }, () => ({
+            roomTypeId: roomTypeId!,
+            adults: 0,
+            childAges: [] as number[],
+        }));
+
+        // Distribute adults evenly
+        for (let i = 0; i < adults; i++) {
+            allocations[i % rooms].adults++;
+        }
+
+        // Distribute children
+        for (const age of childAges) {
+            const targetRoom = allocations.find(
+                (item) =>
+                    item.adults + item.childAges.length < selectedRoom.guests
+            );
+
+            if (!targetRoom) {
+                throw new Error("Guest count exceeds room capacity.");
+            }
+
+            targetRoom.childAges.push(age);
+        }
+
+        return allocations;
+    };
 
     // Calculate nights
     const nights = checkIn && checkOut
@@ -95,20 +210,23 @@ export default function RoomsPage() {
         )
         : 1;
     // Pricing
-    const rate = ROOM.price;
+    const rate = selectedRoom.price;
     const subtotal = rate * nights * rooms;
     const discountAmount = Math.round(subtotal * discount);
     const taxableAmount = subtotal - discountAmount;
-    const gstRate = rate > 7500 ? 0.18 : 0.05;
+    const gstRate = 0.18;
     const gst = Math.round(taxableAmount * gstRate);
     const total = taxableAmount + gst;
 
     // Guest capacity
-    const capacity = ROOM.guests * rooms;
-    const exceedsCapacity = adults + children > capacity;
+    const capacity = selectedRoom.guests * rooms;
+    const exceedsCapacity =
+        adults < 1 ||
+        rooms < 1 ||
+        adults + childAges.length > capacity;
 
     // Availability
-    const availableRooms = ROOM.available;
+    const availableRooms = selectedRoom.available;
     const exceedsAvailability = rooms > availableRooms;
 
     const dateChange = (value: string, type: "in" | "out") => {
@@ -128,9 +246,11 @@ export default function RoomsPage() {
                     ].join("-")
                 );
             }
+
         } else {
             if (value > checkIn) setCheckOut(value);
         }
+
     };
 
     const validateGuestDetails = () => {
@@ -216,54 +336,88 @@ export default function RoomsPage() {
         return true;
     };
 
-    // Confirm booking
-    const confirmBooking = () => {
-        if (!validatePayment()) return;
 
-        const newBooking: Booking = {
-            id:
-                "US" +
-                new Date().toISOString().slice(2, 10).replace(/-/g, "") +
-                Math.floor(1000 + Math.random() * 9000),
-            name: fullName,
-            email,
-            phone,
+    // Confirm booking
+    const confirmBooking = async () => {
+        setFormError("");
+        if (isBooking) return;
+        setIsBooking(true);
+        if (!validateGuestDetails()) return;
+
+        const paymentType: "ONLINE" | "OFFLINE" =
+            payment === "hotel" ? "OFFLINE" : "ONLINE";
+
+        const bookingData: CreateBookingInput = {
+            guest: {
+                fullName: fullName.trim(),
+                email: email.trim(),
+                phone: phone.trim(),
+            },
+
             checkIn,
             checkOut,
-            adults,
-            children,
-            rooms,
-            total,
-            payment,
-            gstin: needGST ? gstin : "",
-            businessName: needGST ? businessName : "",
+
+            rooms: distributeGuests(),
+
+            paymentType,
+
+            specialRequests: specialRequest.trim() || undefined,
+
+            requiresGstInvoice: needGST,
+            gstin: needGST ? gstin.trim().toUpperCase() : undefined,
+            businessName: needGST ? businessName.trim() : undefined,
+            billingAddress: needGST ? billingAddress.trim() : undefined,
+
+            couponCode: couponInput.trim().toUpperCase() || undefined,
         };
 
-        setBooking(newBooking);
-
-        // Save booking in browser storage
         try {
-            const existing = JSON.parse(
-                localStorage.getItem("us_bookings") || "[]"
+            const result = await createBooking(bookingData);
+
+            if (!result) {
+                throw new Error("Booking was not created.");
+            }
+
+            const newBooking: Booking = {
+                id: result.bookingNumber,
+                name: fullName,
+                email,
+                phone,
+                checkIn,
+                checkOut,
+                adults,
+                children,
+                rooms,
+                total: Number(result.totalAmount),
+                payment,
+                gstin: needGST ? gstin : "",
+                businessName: needGST ? businessName : "",
+            };
+
+            setBooking(newBooking);
+            setFormError("");
+            setStep(5);
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (error) {
+            setFormError(
+                error instanceof Error
+                    ? error.message
+                    : "Unable to create booking. Please try again."
             );
-
-            const updated = [...existing, newBooking];
-
-            localStorage.setItem("us_bookings", JSON.stringify(updated));
-            setBookings(updated);
-        } catch {
-            setFormError("Unable to save booking in browser storage.");
-            return;
+        } finally {
+            setIsBooking(false);
         }
-
-        setFormError("");
-        setStep(5);
-        window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     // Navigation
     const nextStep = () => {
         if (step === 1) {
+            if (roomError) {
+                setFormError(roomError);
+                return;
+            }
+
             if (exceedsCapacity) {
                 setFormError(
                     "This room fits a maximum of 1 guest per room. Add a room or remove guests."
@@ -316,9 +470,15 @@ export default function RoomsPage() {
 
                     {step !== 5 && (
                         <>
-                            <BookingRoomDetails room={ROOM} selectedRooms={rooms} />
+                            <BookingRoomDetails room={selectedRoom} selectedRooms={rooms} />
                             <BookingStepIndicator step={step} />
                         </>
+                    )}
+
+                    {roomError && step !== 5 && step !== 6 && (
+                        <div className="warn" role="alert">
+                            {roomError}
+                        </div>
                     )}
 
                     {/* STEP 1: DATES AND GUESTS */}
@@ -332,7 +492,7 @@ export default function RoomsPage() {
                             adults={adults}
                             children={children}
                             rooms={rooms}
-                            room={ROOM}
+                            room={selectedRoom}
                             availableRooms={availableRooms}
                             capacity={capacity}
                             exceedsCapacity={exceedsCapacity}
@@ -378,7 +538,7 @@ export default function RoomsPage() {
 
                     {step === 3 && (
                         <BookingReviewStep
-                            room={ROOM}
+                            room={selectedRoom}
                             nights={nights}
                             adults={adults}
                             children={children}
@@ -430,13 +590,13 @@ export default function RoomsPage() {
                     {/* STEP 5: CONFIRMATION */}
 
                     {step === 5 && booking && (
-                        <BookingConfirmation booking={booking} room={ROOM} onView={() => setStep(6)} />
+                        <BookingConfirmation booking={booking} room={selectedRoom} onView={() => setStep(6)} />
                     )}
 
                     {/* STEP 6: BOOKING DETAILS */}
 
                     {step === 6 && booking && (
-                        <BookingDetailsView booking={booking} room={ROOM} onBack={() => setStep(5)} />
+                        <BookingDetailsView booking={booking} room={selectedRoom} onBack={() => setStep(5)} />
                     )}
 
                     {/* VALIDATION MESSAGE */}
@@ -471,7 +631,7 @@ export default function RoomsPage() {
                                     onClick={nextStep}
                                     disabled={
                                         step === 1 &&
-                                        (exceedsCapacity || exceedsAvailability)
+                                        Boolean(roomError || exceedsCapacity || exceedsAvailability)
                                     }
                                 >
                                     Continue
@@ -483,6 +643,7 @@ export default function RoomsPage() {
                                     type="button"
                                     className="continue-btn"
                                     onClick={confirmBooking}
+                                    disabled={isBooking}
                                 >
                                     {payment === "hotel"
                                         ? "Confirm Booking"
@@ -520,5 +681,13 @@ export default function RoomsPage() {
                 </div>
             </main>
         </>
+    );
+}
+
+export default function RoomsPage() {
+    return (
+        <Suspense fallback={null}>
+            <RoomsPageContent />
+        </Suspense>
     );
 }
