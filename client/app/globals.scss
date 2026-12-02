@@ -80,6 +80,222 @@ html {
   scrollbar-color: var(--brown) #faf1de;
 }
 
+.urban-loader {
+  --loader-bg: #fbf6ee;
+  --loader-bg-deep: #f3e8d6;
+  --loader-ink: #2b2118;
+  --loader-ink-soft: rgba(43, 33, 24, 0.6);
+  --loader-gold: #d4af37;
+  --loader-gold-light: #f7e08a;
+  --loader-gold-deep: #b8860b;
+  --loader-line: rgba(212, 175, 55, 0.35);
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #fffdf9 0%, var(--loader-bg) 50%, var(--loader-bg-deep) 100%);
+  color: var(--loader-ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.urban-loader::before {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.18);
+  content: "";
+  filter: blur(90px);
+  animation: urban-loader-breathe 4s ease-in-out infinite alternate;
+}
+
+.urban-loader-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px;
+  text-align: center;
+  animation: urban-loader-rise 1s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.urban-loader-emblem {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  margin-bottom: 30px;
+}
+
+.urban-loader-ring,
+.urban-loader-ring-static {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.urban-loader-ring {
+  inset: 0;
+  background: conic-gradient(from 0deg, transparent 0%, var(--loader-gold-light) 30%, var(--loader-gold) 55%, transparent 80%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  animation: urban-loader-spin 2.4s linear infinite;
+}
+
+.urban-loader-ring-static {
+  inset: 9px;
+  border: 1px solid var(--loader-line);
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(43, 33, 24, 0.08);
+}
+
+.urban-loader-logo {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: 70px;
+  margin: auto;
+  animation: urban-loader-fade 1.2s ease-out .2s both;
+}
+
+.urban-loader-eyebrow,
+.urban-loader-message {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.urban-loader-eyebrow {
+  margin: 0 0 10px;
+  color: var(--loader-gold-deep);
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.urban-loader-title {
+  margin: 0;
+  color: var(--loader-ink);
+  font-size: 44px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  line-height: 1.05;
+}
+
+.urban-loader-title em {
+  color: var(--loader-gold-deep);
+}
+
+.urban-loader-tagline {
+  margin: 14px 0 0;
+  color: var(--loader-ink-soft);
+  font-size: 15px;
+  font-style: italic;
+}
+
+.urban-loader-progress {
+  width: 180px;
+  height: 2px;
+  margin-top: 32px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--loader-line);
+}
+
+.urban-loader-progress span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--loader-gold-light), var(--loader-gold), transparent);
+  animation: urban-loader-slide 1.5s ease-in-out infinite;
+}
+
+.urban-loader-message {
+  margin: 18px 0 0;
+  color: var(--loader-ink-soft);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+}
+
+@keyframes urban-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes urban-loader-slide {
+  from {
+    transform: translateX(-110%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes urban-loader-breathe {
+  from {
+    opacity: .6;
+    transform: scale(.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes urban-loader-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes urban-loader-fade {
+  from {
+    opacity: 0;
+    transform: scale(.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .urban-loader-title {
+    font-size: 34px;
+  }
+
+  .urban-loader-emblem {
+    width: 120px;
+    height: 120px;
+  }
+
+  .urban-loader-logo {
+    height: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .urban-loader::before,
+  .urban-loader-content,
+  .urban-loader-ring,
+  .urban-loader-logo,
+  .urban-loader-progress span {
+    animation: none;
+  }
+}
+
 .site-header {
   position: sticky;
   z-index: 10;

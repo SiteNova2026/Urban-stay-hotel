@@ -245,6 +245,7 @@ function RoomsPageContent() {
                 adults: String(adults),
                 ages: childAges.join(","),
             });
+            params.set("loader", "1");
             router.replace(`/rooms?${params.toString()}`);
         }, 5 * 60 * 1000);
 
@@ -258,7 +259,7 @@ function RoomsPageContent() {
                 <main className="booking-page">
                     <div className="booking-container">
                         <div className="booking-heading">
-                            <a href="/rooms" className="back-link">Back to rooms</a>
+                            <a href="/rooms?loader=1" className="back-link">Back to rooms</a>
                             <h1>Book Your Stay</h1>
                         </div>
                         <div className={roomError ? "warn" : ""} role={roomError ? "alert" : "status"}>
@@ -673,7 +674,7 @@ function RoomsPageContent() {
                 <div className="booking-container">
 
                     <div className="booking-heading">
-                        <a href="/rooms" className="back-link">
+                        <a href="/rooms?loader=1" className="back-link">
                             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none">
                                 <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>

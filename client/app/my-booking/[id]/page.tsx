@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Header from "@/components/layout/header";
 import "../../styles/rooms.scss";
@@ -44,6 +44,14 @@ const formatDate = (value: string) =>
   });
 
 export default function MyBookingPage() {
+  return (
+    <Suspense fallback={null}>
+      <MyBookingContent />
+    </Suspense>
+  );
+}
+
+function MyBookingContent() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const [booking, setBooking] = useState<BookingDetails | null>(null);
@@ -76,7 +84,7 @@ export default function MyBookingPage() {
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
-      router.replace("/rooms");
+      router.replace("/rooms?loader=1");
     }, 5 * 60 * 1000);
 
     return () => window.clearTimeout(timeout);
@@ -102,7 +110,7 @@ export default function MyBookingPage() {
       <main className="booking-page">
         <div className="booking-container">
           <div className="booking-heading">
-            <a href="/rooms" className="back-link">Back to rooms</a>
+            <a href="/rooms?loader=1" className="back-link">Back to rooms</a>
             <h1>My Booking</h1>
           </div>
 
@@ -126,7 +134,7 @@ export default function MyBookingPage() {
                 <div className="confirmation-total"><span>Total</span><strong>{money(total)}</strong></div>
               </div>
               <p className="payment-note">You’ll be redirected to the room listing in five minutes.</p>
-              <button type="button" className="continue-btn" onClick={() => router.push("/rooms")}>
+              <button type="button" className="continue-btn" onClick={() => router.push("/rooms?loader=1")}>
                 Back to Rooms
               </button>
             </>

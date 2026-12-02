@@ -4,14 +4,16 @@ import contact from "../../utils/json/contact.json";
 import roomData from "../../utils/json/room.data.json";
 import { roomListing, searchBooking } from "../../utils/api/bookingapi";
 import type { RoomAvailability } from "../../modules/room/room.types"
+import UrbanStayLoader from "../layout/UrbanStayLoader";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ApiRoom } from "../../modules/room/room.types";
 
 
 const defaultMinimumPrice = roomData.filters.minPrice;
 const defaultMaximumPrice = roomData.filters.maxPrice;
+const minimumRoomsLoaderDuration = 2000;
 
 type Room = Omit<ApiRoom, "priceForOne" | "priceForTwo" | "priceForThree" | "extraPersonCharge"> & {
   priceForOne: number;
@@ -37,35 +39,86 @@ export default function RoomListing() {
   const [availability, setAvailability] = useState<RoomAvailability[] | null>(null);
   const [availabilityError, setAvailabilityError] = useState("");
   const [isSearching, setIsSearching] = useState(false);
+  const [isNavigatingToBooking, setIsNavigatingToBooking] = useState(false);
+  const [isLoadingRooms, setIsLoadingRooms] = useState(false);
+  const reloadRoomsRef = useRef<() => void>(() => { });
 
 
   useEffect(() => {
-    const fetchRooms = async () => {
-      try {
-        const apiRooms: ApiRoom[] = await roomListing();
-        const rooms = apiRooms.map((room) => {
-          const presentation = roomData.rooms.find((item) => item.name === room.name);
-          return {
-            ...room,
-            priceForOne: Number(room.priceForOne),
-            priceForTwo: room.priceForTwo === null ? null : Number(room.priceForTwo),
-            priceForThree: room.priceForThree === null ? null : Number(room.priceForThree),
-            extraPersonCharge: Number(room.extraPersonCharge),
-            image: presentation?.image ?? "/images/bed-2.jpg",
-            amenities: presentation?.amenities ?? [],
-          };
-        });
+    let active = true;
+    let requestInProgress = false;
 
-        setRoomsData(rooms);
-        if (rooms.length > 0) {
-          setMaxPrice(Math.max(...rooms.map((room) => room.priceForOne)));
+    const fetchRooms = () => {
+      if (requestInProgress) return;
+      requestInProgress = true;
+
+      void (async () => {
+        await Promise.resolve();
+        if (!active) {
+          requestInProgress = false;
+          return;
         }
-      } catch (error) {
-        console.error("Error loading rooms:", error);
-      }
+
+        setIsNavigatingToBooking(false);
+        setIsLoadingRooms(true);
+        const loaderStartedAt = Date.now();
+        try {
+          const apiRooms: ApiRoom[] = await roomListing();
+          if (!active) return;
+
+          const rooms = apiRooms.map((room) => {
+            const presentation = roomData.rooms.find((item) => item.name === room.name);
+            return {
+              ...room,
+              priceForOne: Number(room.priceForOne),
+              priceForTwo: room.priceForTwo === null ? null : Number(room.priceForTwo),
+              priceForThree: room.priceForThree === null ? null : Number(room.priceForThree),
+              extraPersonCharge: Number(room.extraPersonCharge),
+              image: presentation?.image ?? "/images/bed-2.jpg",
+              amenities: presentation?.amenities ?? [],
+            };
+          });
+
+          setRoomsData(rooms);
+          if (rooms.length > 0) {
+            setMaxPrice(Math.max(...rooms.map((room) => room.priceForOne)));
+          }
+        } catch (error) {
+          if (active) console.error("Error loading rooms:", error);
+        } finally {
+          const remainingLoaderTime = minimumRoomsLoaderDuration - (Date.now() - loaderStartedAt);
+          if (remainingLoaderTime > 0) {
+            await new Promise<void>((resolve) => window.setTimeout(resolve, remainingLoaderTime));
+          }
+          requestInProgress = false;
+          if (active) setIsLoadingRooms(false);
+        }
+      })();
     };
+
+    const refreshOnReturn = () => fetchRooms();
+    reloadRoomsRef.current = fetchRooms;
     fetchRooms();
+    window.addEventListener("popstate", refreshOnReturn);
+    window.addEventListener("pageshow", refreshOnReturn);
+
+    return () => {
+      active = false;
+      window.removeEventListener("popstate", refreshOnReturn);
+      window.removeEventListener("pageshow", refreshOnReturn);
+    };
   }, []);
+
+  useEffect(() => {
+    if (params.get("loader") === "1") reloadRoomsRef.current();
+  }, [params]);
+
+  useEffect(() => {
+    if (params.get("loader") !== "1") return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("loader");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [params]);
 
   useEffect(() => {
     if (!checkIn || !checkOut || checkOut <= checkIn) {
@@ -193,6 +246,7 @@ export default function RoomListing() {
 
   return (
     <>
+      {(isNavigatingToBooking || isLoadingRooms) && <UrbanStayLoader />}
       <section className="rooms-listing" aria-labelledby="rooms-title">
         <div className="rooms-listing-inner">
           <div className="rooms-listing-heading">
@@ -279,6 +333,7 @@ export default function RoomListing() {
                     <a
                       className="room-card-button"
                       href={`/book-now?roomTypeId=${room.id}&checkIn=${checkIn}&checkOut=${checkOut}&rooms=${requestedRooms}&adults=${adults}&ages=${childAgesParam}`}
+                      onClick={() => setIsNavigatingToBooking(true)}
                     >
                       Book Now
                     </a>                  </div>
