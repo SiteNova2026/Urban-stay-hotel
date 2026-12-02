@@ -1,13 +1,15 @@
+
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../src/generated/prisma/client";
 
 import { readFileSync } from "node:fs";
-import  path  from "node:path";
+import path from "node:path";
 
 const adapter = new PrismaPg({
-    connectionString: process.env.DATABASE_URL!
-})
+    connectionString: process.env.DATABASE_URL!,
+});
+
 const prisma = new PrismaClient({ adapter });
 
 interface RoomData {
@@ -31,28 +33,36 @@ async function main() {
 
     const fileContent = readFileSync(filePath, "utf-8");
     const data: { rooms: RoomData[] } = JSON.parse(fileContent);
-    for (const room of data.rooms) {
-        await prisma.roomType.upsert({
-            where: { name: room.name },
 
-            update: {
-                maxOccupancy: room.maxOccupancy,
-                totalRooms: room.totalRooms,
-                priceForOne: room.priceForOne,
-                priceForTwo: room.priceForTwo,
-                priceForThree: room.priceForThree,
-                extraPersonCharge: room.extraPersonCharge,
-                description: room.description,
+    for (const room of data.rooms) {
+        const roomData = {
+            maxOccupancy: room.maxOccupancy,
+            totalRooms: room.totalRooms,
+            priceForOne: room.priceForOne,
+            priceForTwo: room.priceForTwo,
+            priceForThree: room.priceForThree,
+            extraPersonCharge: room.extraPersonCharge,
+            description: room.description,
+        };
+
+        await prisma.roomType.upsert({
+            where: {
+                name: room.name,
             },
 
-            create: room,
+            update: roomData,
+
+            create: {
+                name: room.name,
+                ...roomData,
+            },
         });
 
         console.log(`Processed: ${room.name}`);
     }
+
     console.log("Room seeding completed.");
 }
-
 
 main()
     .catch((error) => {
