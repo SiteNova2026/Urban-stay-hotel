@@ -2,7 +2,9 @@
 
 import contact from "../../utils/json/contact.json";
 import roomData from "../../utils/json/room.data.json";
-import { roomListing, searchBooking, type RoomAvailability } from "../../utils/api/bookingapi";
+import { roomListing, searchBooking } from "../../utils/api/bookingapi";
+import type { RoomAvailability } from "../../modules/room/room.types"
+
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ApiRoom } from "../../modules/room/room.types";
@@ -303,7 +305,7 @@ export default function RoomListing() {
             <a href={contact.phoneUrl}>+91 {contact.phone.replace("0452 ", "")}</a>
             <span> &middot; (Add address, email and map link)</span>
           </p>
-          <p>Policies: <strong>Check-in</strong> from 12:00 PM. <strong>Check-out</strong> by 11:00 AM. <strong>Valid photo ID</strong> is required. <strong>Children under 12 stay free</strong>. Extra guest charges apply per room.</p>
+          <p>Policies: <strong>Check-in</strong> from 1:00 PM. <strong>Check-out</strong> by 11:00 AM. <strong>Valid photo ID</strong> is required. <strong>Children under below 8 stay free</strong>. Extra guest charges apply per room.</p>
         </div>
       </section>
     </>

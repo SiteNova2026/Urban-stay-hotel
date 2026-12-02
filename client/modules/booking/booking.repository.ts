@@ -183,6 +183,7 @@ class BookingRepository {
                     discountAmount: data.discountAmount,
                     taxAmount: data.taxAmount,
                     totalAmount: data.totalAmount,
+                    couponCode: data.couponCode,
 
                     specialRequests: data.specialRequests,
 
@@ -190,6 +191,9 @@ class BookingRepository {
                     gstin: data.gstin,
                     businessName: data.businessName,
                     billingAddress: data.billingAddress,
+                    expiresAt: data.paymentType === "ONLINE"
+                        ? new Date(Date.now() + 15 * 60 * 1000)
+                        : null,
 
                     guest: {
                         create: {

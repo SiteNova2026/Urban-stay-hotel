@@ -57,6 +57,7 @@ export interface CreateBookingRepositoryInput {
     discountAmount: number;
     taxAmount: number;
     totalAmount: number;
+    couponCode?: string;
 
     specialRequests?: string;
 

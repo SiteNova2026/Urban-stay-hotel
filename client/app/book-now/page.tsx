@@ -6,15 +6,44 @@ import BookingRoomDetails, { money } from "@/components/room/booking/BookingRoom
 import { BookingStepIndicator } from "@/components/room/booking/BookingSteps";
 import type { Booking } from "@/components/room/booking/types";
 import "../styles/rooms.scss";
-import { BookingConfirmation, BookingDetailsView } from "@/components/room/booking/BookingConfirmation";
+import {
+    BookingConfirmation,
+    downloadPaymentReceipt,
+} from "@/components/room/booking/BookingConfirmation";
 import BookingDatesStep from "@/components/room/booking/BookingDatesStep";
 import BookingContactStep from "@/components/room/booking/BookingContactStep";
 import BookingReviewStep from "@/components/room/booking/BookingReviewStep";
 import BookingPaymentStep from "@/components/room/booking/BookingPaymentStep";
-import { useSearchParams } from "next/navigation";
-import { getRoomById, createBooking } from "@/utils/api/bookingapi";
-import type { Room } from "@/components/room/booking/types";
+import { useRouter, useSearchParams } from "next/navigation";
+import { getRoomById, createBooking, searchBooking } from "@/utils/api/bookingapi";
+import type { PaymentReceipt, Room } from "@/components/room/booking/types";
 import type { CreateBookingInput } from "../../modules/booking/booking.types";
+import { loadRazorpayScript } from "@/lib/razorpay-checkout";
+
+type PendingOnlineBooking = {
+    id: string;
+    idempotencyKey: string;
+    booking: Booking;
+};
+
+type OrderResponse = {
+    success: boolean;
+    message?: string;
+    data?: {
+        orderId: string;
+        amount: number;
+        currency: string;
+        keyId: string;
+    };
+};
+
+type VerifyResponse = {
+    success: boolean;
+    message?: string;
+    data?: {
+        receipt: PaymentReceipt;
+    };
+};
 
 
 const getDate = (days: number) => {
@@ -30,6 +59,7 @@ const getDate = (days: number) => {
 
 function RoomsPageContent() {
     // Booking dates
+    const router = useRouter();
     const searchParams = useSearchParams();
     const roomTypeId = searchParams.get("roomTypeId");
     const [today, setToday] = useState("");
@@ -37,7 +67,13 @@ function RoomsPageContent() {
     const [checkOut, setCheckOut] = useState("");
     const [room, setRoom] = useState<Room | null>(null);
     const [roomError, setRoomError] = useState("");
+    const [availableRoomCount, setAvailableRoomCount] = useState<number | null>(null);
+    const [availabilityLoading, setAvailabilityLoading] = useState(false);
+    const [availabilityError, setAvailabilityError] = useState("");
     const [childAges, setChildAges] = useState<number[]>([]);
+    const [adults, setAdults] = useState(1);
+    const [children, setChildren] = useState(0);
+    const [rooms, setRooms] = useState(1);
 
     useEffect(() => {
         setToday(getDate(0));
@@ -84,6 +120,13 @@ function RoomsPageContent() {
                 setRoom({
                     name: apiRoom.name,
                     price: Number(apiRoom.priceForOne),
+                    priceForTwo: apiRoom.priceForTwo === null
+                        ? null
+                        : Number(apiRoom.priceForTwo),
+                    priceForThree: apiRoom.priceForThree === null
+                        ? null
+                        : Number(apiRoom.priceForThree),
+                    extraPersonCharge: Number(apiRoom.extraPersonCharge),
                     guests: apiRoom.maxOccupancy,
                     size: 120,
                     available: apiRoom.totalRooms,
@@ -109,10 +152,53 @@ function RoomsPageContent() {
         };
     }, [roomTypeId]);
 
-    // Guests
-    const [adults, setAdults] = useState(1);
-    const [children, setChildren] = useState(0);
-    const [rooms, setRooms] = useState(1);
+    useEffect(() => {
+        if (!roomTypeId || !checkIn || !checkOut || checkOut <= checkIn) {
+            setAvailableRoomCount(null);
+            setAvailabilityError("");
+            setAvailabilityLoading(false);
+            return;
+        }
+
+        let active = true;
+        setAvailableRoomCount(null);
+        setAvailabilityError("");
+        setAvailabilityLoading(true);
+
+        searchBooking({
+            checkIn,
+            checkOut,
+            rooms,
+            adults,
+            childAges,
+        })
+            .then((availability) => {
+                if (!active) return;
+                const selectedAvailability = availability.find(
+                    (item) => item.roomTypeId === roomTypeId
+                );
+                if (!selectedAvailability) {
+                    throw new Error("Availability for this room could not be found.");
+                }
+                setAvailableRoomCount(selectedAvailability.availableRooms);
+            })
+            .catch((error: unknown) => {
+                if (active) {
+                    setAvailabilityError(
+                        error instanceof Error
+                            ? error.message
+                            : "Could not check room availability."
+                    );
+                }
+            })
+            .finally(() => {
+                if (active) setAvailabilityLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [adults, checkIn, checkOut, childAges, roomTypeId, rooms]);
 
     // Booking steps
     const [step, setStep] = useState(1);
@@ -130,11 +216,7 @@ function RoomsPageContent() {
     const [billingAddress, setBillingAddress] = useState("");
 
     // Payment
-    const [payment, setPayment] = useState("card");
-    const [cardNumber, setCardNumber] = useState("");
-    const [expiry, setExpiry] = useState("");
-    const [cvv, setCvv] = useState("");
-    const [upi, setUpi] = useState("");
+    const [payment, setPayment] = useState("online");
 
     // Coupon
     const [couponInput, setCouponInput] = useState("");
@@ -144,9 +226,21 @@ function RoomsPageContent() {
     // Form
     const [formError, setFormError] = useState("");
     const [booking, setBooking] = useState<Booking | null>(null);
+    const [pendingOnlineBooking, setPendingOnlineBooking] = useState<PendingOnlineBooking | null>(null);
+    const [paymentReceipt, setPaymentReceipt] = useState<PaymentReceipt | null>(null);
 
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [isBooking, setIsBooking] = useState(false);
+
+    useEffect(() => {
+        if (!booking) return;
+
+        const timeout = window.setTimeout(() => {
+            router.replace("/rooms");
+        }, 5 * 60 * 1000);
+
+        return () => window.clearTimeout(timeout);
+    }, [booking, router]);
 
     if (room === null) {
         return (
@@ -210,8 +304,26 @@ function RoomsPageContent() {
         )
         : 1;
     // Pricing
-    const rate = selectedRoom.price;
-    const subtotal = rate * nights * rooms;
+    const pricingAllocations =
+        rooms > 0 && adults + childAges.length <= selectedRoom.guests * rooms
+            ? distributeGuests()
+            : [];
+    const subtotal = pricingAllocations.reduce((amount, allocation) => {
+        const roomRate = allocation.adults === 1
+            ? selectedRoom.price
+            : allocation.adults === 2
+                ? selectedRoom.priceForTwo ?? 0
+                : allocation.adults === 3
+                    ? selectedRoom.priceForThree ?? 0
+                    : 0;
+        const extraBedCharge =
+            allocation.childAges.filter((age) => age > 8).length *
+            selectedRoom.extraPersonCharge;
+        return amount + (roomRate + extraBedCharge) * nights;
+    }, 0);
+    const rate = rooms > 0 && nights > 0
+        ? subtotal / (rooms * nights)
+        : selectedRoom.price;
     const discountAmount = Math.round(subtotal * discount);
     const taxableAmount = subtotal - discountAmount;
     const gstRate = 0.18;
@@ -226,8 +338,9 @@ function RoomsPageContent() {
         adults + childAges.length > capacity;
 
     // Availability
-    const availableRooms = selectedRoom.available;
-    const exceedsAvailability = rooms > availableRooms;
+    const availableRooms = availableRoomCount ?? selectedRoom.available;
+    const exceedsAvailability =
+        availableRoomCount === null || rooms > availableRooms;
 
     const dateChange = (value: string, type: "in" | "out") => {
         if (!value) return;
@@ -304,45 +417,12 @@ function RoomsPageContent() {
         }
     };
 
-    // Payment validation
-    const validatePayment = () => {
-        if (payment === "card") {
-            const card = cardNumber.replace(/\s/g, "");
-
-            if (!/^\d{15,16}$/.test(card)) {
-                setFormError("Please enter a valid card number.");
-                return false;
-            }
-
-            if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) {
-                setFormError("Enter expiry in MM/YY format.");
-                return false;
-            }
-
-            if (!/^\d{3,4}$/.test(cvv)) {
-                setFormError("Please enter a valid CVV.");
-                return false;
-            }
-        }
-
-        if (
-            payment === "upi" &&
-            !/^[\w.-]{2,}@[a-z]{2,}$/i.test(upi.trim())
-        ) {
-            setFormError("Please enter a valid UPI ID.");
-            return false;
-        }
-
-        return true;
-    };
-
-
     // Confirm booking
     const confirmBooking = async () => {
         setFormError("");
         if (isBooking) return;
-        setIsBooking(true);
         if (!validateGuestDetails()) return;
+        setIsBooking(true);
 
         const paymentType: "ONLINE" | "OFFLINE" =
             payment === "hotel" ? "OFFLINE" : "ONLINE";
@@ -368,37 +448,161 @@ function RoomsPageContent() {
             businessName: needGST ? businessName.trim() : undefined,
             billingAddress: needGST ? billingAddress.trim() : undefined,
 
-            couponCode: couponInput.trim().toUpperCase() || undefined,
+            couponCode: discount > 0 ? "URBAN10" : undefined,
         };
 
         try {
-            const result = await createBooking(bookingData);
+            let reservation = pendingOnlineBooking;
 
-            if (!result) {
-                throw new Error("Booking was not created.");
+            if (!reservation) {
+                const result = await createBooking(bookingData);
+                if (!result) {
+                    throw new Error("Booking was not created.");
+                }
+
+                const newBooking: Booking = {
+                    id: result.bookingNumber,
+                    bookingId: result.id,
+                    status: result.status,
+                    paymentStatus: result.paymentStatus,
+                    name: fullName,
+                    email,
+                    phone,
+                    checkIn,
+                    checkOut,
+                    adults,
+                    children,
+                    rooms,
+                    total: Number(result.totalAmount),
+                    payment,
+                    gstin: needGST ? gstin : "",
+                    businessName: needGST ? businessName : "",
+                };
+
+                if (paymentType === "OFFLINE") {
+                    const offlineReceipt: PaymentReceipt = {
+                        bookingNumber: result.bookingNumber,
+                        guestName: fullName.trim(),
+                        guestEmail: email.trim(),
+                        checkIn,
+                        checkOut,
+                        rooms: [{
+                            name: selectedRoom.name,
+                            quantity: rooms,
+                            amount: subtotal,
+                        }],
+                        subtotal,
+                        discountAmount,
+                        taxAmount: gst,
+                        totalAmount: Number(result.totalAmount),
+                        paymentStatus: "UNPAID",
+                        paymentMethod: "Pay at Hotel",
+                        paidAmount: 0,
+                        balanceDue: Number(result.totalAmount),
+                    };
+                    setBooking(newBooking);
+                    setPaymentReceipt(offlineReceipt);
+                    setStep(5);
+                    void downloadPaymentReceipt(offlineReceipt).catch((error: unknown) => {
+                        console.error("Booking receipt download failed:", error);
+                    });
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    return;
+                }
+
+                reservation = {
+                    id: result.id,
+                    idempotencyKey: `urban-stay-${result.id}`,
+                    booking: newBooking,
+                };
+                setPendingOnlineBooking(reservation);
             }
 
-            const newBooking: Booking = {
-                id: result.bookingNumber,
-                name: fullName,
-                email,
-                phone,
-                checkIn,
-                checkOut,
-                adults,
-                children,
-                rooms,
-                total: Number(result.totalAmount),
-                payment,
-                gstin: needGST ? gstin : "",
-                businessName: needGST ? businessName : "",
+            const activeReservation = reservation;
+            if (!activeReservation) {
+                throw new Error("Booking reservation could not be loaded.");
+            }
+
+            const scriptLoaded = await loadRazorpayScript();
+            if (!scriptLoaded || !window.Razorpay) {
+                throw new Error("Unable to load Razorpay Checkout. Please retry.");
+            }
+
+            const orderResponse = await fetch("/api/payment/order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    bookingId: activeReservation.id,
+                    idempotencyKey: activeReservation.idempotencyKey,
+                }),
+            });
+            const orderResult: OrderResponse = await orderResponse.json();
+            if (!orderResponse.ok || !orderResult.success || !orderResult.data) {
+                throw new Error(orderResult.message || "Unable to start payment.");
+            }
+
+            const options = {
+                key: orderResult.data.keyId,
+                amount: orderResult.data.amount,
+                currency: orderResult.data.currency,
+                name: "Urban Stay",
+                description: `Hotel booking ${activeReservation.booking.id}`,
+                order_id: orderResult.data.orderId,
+                handler: async (paymentResponse: {
+                    razorpay_payment_id: string;
+                    razorpay_order_id: string;
+                    razorpay_signature: string;
+                }) => {
+                    setIsBooking(true);
+                    try {
+                        const verifyResponse = await fetch("/api/payment/verify", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                bookingId: activeReservation.id,
+                                ...paymentResponse,
+                            }),
+                        });
+                        const verifyResult: VerifyResponse = await verifyResponse.json();
+                        if (!verifyResponse.ok || !verifyResult.success || !verifyResult.data?.receipt) {
+                            throw new Error(verifyResult.message || "Payment verification failed.");
+                        }
+
+                        const receipt = verifyResult.data.receipt;
+                        setBooking({
+                            ...activeReservation.booking,
+                            id: receipt.bookingNumber,
+                            status: "CONFIRMED",
+                            paymentStatus: "PAID",
+                            total: receipt.totalAmount,
+                        });
+                        setPaymentReceipt(receipt);
+                        setPendingOnlineBooking(null);
+                        setStep(5);
+                        void downloadPaymentReceipt(receipt).catch((error: unknown) => {
+                            console.error("Payment receipt download failed:", error);
+                        });
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    } catch (error) {
+                        setFormError(
+                            error instanceof Error
+                                ? error.message
+                                : "Payment verification failed."
+                        );
+                    } finally {
+                        setIsBooking(false);
+                    }
+                },
+                modal: {
+                    ondismiss: () => {
+                        setFormError("Payment was not completed. Your room is temporarily reserved; you can retry.");
+                    },
+                },
+                theme: { color: "#2563eb" },
             };
 
-            setBooking(newBooking);
+            new window.Razorpay(options).open();
             setFormError("");
-            setStep(5);
-
-            window.scrollTo({ top: 0, behavior: "smooth" });
         } catch (error) {
             setFormError(
                 error instanceof Error
@@ -446,6 +650,7 @@ function RoomsPageContent() {
 
     const previousStep = () => {
         setFormError("");
+        if (step === 4) setPendingOnlineBooking(null);
         setStep((value) => Math.max(1, value - 1));
     };
 
@@ -464,7 +669,11 @@ function RoomsPageContent() {
                             Back to rooms
                         </a>
                         <h1>
-                            {step === 5 ? "Booking Confirmed!" : "Book Your Stay"}
+                            {step === 5
+                                ? booking?.paymentStatus === "PAID"
+                                    ? "Booking Confirmed!"
+                                    : "Booking Request Received"
+                                : "Book Your Stay"}
                         </h1>
                     </div>
 
@@ -478,6 +687,11 @@ function RoomsPageContent() {
                     {roomError && step !== 5 && step !== 6 && (
                         <div className="warn" role="alert">
                             {roomError}
+                        </div>
+                    )}
+                    {availabilityError && step !== 5 && step !== 6 && (
+                        <div className="warn" role="alert">
+                            {availabilityError}
                         </div>
                     )}
 
@@ -560,7 +774,11 @@ function RoomsPageContent() {
                             total={total}
                             couponInput={couponInput}
                             couponMessage={couponMessage}
-                            onCouponInputChange={setCouponInput}
+                            onCouponInputChange={(value) => {
+                                setCouponInput(value);
+                                setDiscount(0);
+                                setCouponMessage("");
+                            }}
                             onApplyCoupon={applyCoupon}
                         />
                     )}
@@ -570,33 +788,23 @@ function RoomsPageContent() {
                     {step === 4 && (
                         <BookingPaymentStep
                             payment={payment}
-                            cardNumber={cardNumber}
-                            expiry={expiry}
-                            cvv={cvv}
-                            upi={upi}
-                            total={total}
                             onPaymentChange={(value) => {
                                 setPayment(value);
+                                setPendingOnlineBooking(null);
                                 setFormError("");
                             }}
-                            onCardNumberChange={setCardNumber}
-                            onExpiryChange={setExpiry}
-                            onCvvChange={setCvv}
-                            onUpiChange={setUpi}
-                            money={money}
                         />
                     )}
 
                     {/* STEP 5: CONFIRMATION */}
 
                     {step === 5 && booking && (
-                        <BookingConfirmation booking={booking} room={selectedRoom} onView={() => setStep(6)} />
-                    )}
-
-                    {/* STEP 6: BOOKING DETAILS */}
-
-                    {step === 6 && booking && (
-                        <BookingDetailsView booking={booking} room={selectedRoom} onBack={() => setStep(5)} />
+                        <BookingConfirmation
+                            booking={booking}
+                            room={selectedRoom}
+                            receipt={paymentReceipt}
+                            onView={() => router.push(`/my-booking/${booking.bookingId}`)}
+                        />
                     )}
 
                     {/* VALIDATION MESSAGE */}
@@ -631,7 +839,13 @@ function RoomsPageContent() {
                                     onClick={nextStep}
                                     disabled={
                                         step === 1 &&
-                                        Boolean(roomError || exceedsCapacity || exceedsAvailability)
+                                        Boolean(
+                                            roomError ||
+                                            availabilityError ||
+                                            availabilityLoading ||
+                                            exceedsCapacity ||
+                                            exceedsAvailability
+                                        )
                                     }
                                 >
                                     Continue
@@ -645,37 +859,14 @@ function RoomsPageContent() {
                                     onClick={confirmBooking}
                                     disabled={isBooking}
                                 >
-                                    {payment === "hotel"
-                                        ? "Confirm Booking"
-                                        : `Confirm Booking · ${money(total)}`}
+                                    {isBooking
+                                        ? "Processing..."
+                                        : payment === "hotel"
+                                            ? "Confirm Booking"
+                                            : "Continue to Secure Payment"}
                                 </button>
                             )}
                         </div>
-                    )}
-
-                    {step === 5 && (
-                        <button
-                            type="button"
-                            className="previous-btn confirmation-back"
-                            onClick={() => {
-                                setStep(1);
-                                setBooking(null);
-                                setFullName("");
-                                setEmail("");
-                                setPhone("");
-                                setSpecialRequest("");
-                                setNeedGST(false);
-                                setGstin("");
-                                setBusinessName("");
-                                setBillingAddress("");
-                                setDiscount(0);
-                                setCouponInput("");
-                                setCouponMessage("");
-                                setFormError("");
-                            }}
-                        >
-                            Back to Booking
-                        </button>
                     )}
 
                 </div>

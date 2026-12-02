@@ -90,6 +90,15 @@ class PaymentRepository {
         });
     }
 
+    async findBookingForReceipt(bookingId: string) {
+        return prisma.booking.findUnique({
+            where: { id: bookingId },
+            include: {
+                bookingRooms: true,
+            },
+        });
+    }
+
 
     async confirmPayment(data: {
         paymentId: string;
@@ -111,8 +120,20 @@ class PaymentRepository {
                     throw new Error("Payment already completed with another payment ID");
                 }
 
+                const booking = await tx.booking.findUnique({
+                    where: { id: data.bookingId },
+                    include: {
+                        bookingRooms: true,
+                    },
+                });
+
+                if (!booking) {
+                    throw new Error("Booking not found");
+                }
+
                 return {
                     payment,
+                    booking,
                     alreadyConfirmed: true,
                 };
             }
@@ -146,16 +167,20 @@ class PaymentRepository {
                 },
             });
 
-            await tx.booking.update({
+            const confirmedBooking = await tx.booking.update({
                 where: { id: booking.id },
                 data: {
                     status: "CONFIRMED",
                     paymentStatus: "PAID",
                 },
+                include: {
+                    bookingRooms: true,
+                },
             });
 
             return {
                 payment: updatedPayment,
+                booking: confirmedBooking,
                 alreadyConfirmed: false,
             };
         });

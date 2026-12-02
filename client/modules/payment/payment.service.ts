@@ -6,6 +6,49 @@ import { VerifyPaymentInput } from "./payment.validation";
 
 class PaymentService {
 
+    private createReceipt(
+        booking: NonNullable<Awaited<ReturnType<typeof paymentRepository.findBookingForReceipt>>>,
+        payment: {
+            id: string;
+            gatewayPaymentId: string | null;
+            paidAt: Date | null;
+        }
+    ) {
+        const groupedRooms = new Map<string, { quantity: number; amount: number }>();
+
+        for (const room of booking.bookingRooms) {
+            const current = groupedRooms.get(room.roomTypeName) ?? {
+                quantity: 0,
+                amount: 0,
+            };
+            current.quantity += 1;
+            current.amount += Number(room.totalPrice);
+            groupedRooms.set(room.roomTypeName, current);
+        }
+
+        return {
+            bookingNumber: booking.bookingNumber,
+            guestName: booking.guestName,
+            guestEmail: booking.guestEmail,
+            checkIn: booking.checkIn.toISOString().slice(0, 10),
+            checkOut: booking.checkOut.toISOString().slice(0, 10),
+            rooms: Array.from(groupedRooms, ([name, details]) => ({
+                name,
+                ...details,
+            })),
+            subtotal: Number(booking.subtotal),
+            discountAmount: Number(booking.discountAmount),
+            taxAmount: Number(booking.taxAmount),
+            totalAmount: Number(booking.totalAmount),
+            paymentStatus: "PAID" as const,
+            paymentMethod: "Razorpay",
+            paidAmount: Number(booking.totalAmount),
+            balanceDue: 0,
+            paymentId: payment.gatewayPaymentId ?? payment.id,
+            paidAt: payment.paidAt?.toISOString() ?? new Date().toISOString(),
+        };
+    }
+
     async createOrder(
         bookingId: string,
         idempotencyKey: string
@@ -123,9 +166,18 @@ class PaymentService {
                 throw new Error("Payment already completed with another payment ID");
             }
 
+            const booking = await paymentRepository.findBookingForReceipt(
+                payment.bookingId
+            );
+
+            if (!booking) {
+                throw new Error("Booking not found");
+            }
+
             return {
                 verified: true,
                 message: "Payment already verified",
+                receipt: this.createReceipt(booking, payment),
             };
         }
 
@@ -177,6 +229,10 @@ class PaymentService {
             razorpayPaymentId: data.razorpay_payment_id,
         });
 
+        if (!confirmation.booking) {
+            throw new Error("Confirmed booking details could not be loaded");
+        }
+
         return {
             verified: true,
             message: confirmation.alreadyConfirmed
@@ -187,6 +243,7 @@ class PaymentService {
             bookingId: data.bookingId,
             bookingStatus: "CONFIRMED",
             paymentStatus: "PAID",
+            receipt: this.createReceipt(confirmation.booking, confirmation.payment),
         };
     }
 

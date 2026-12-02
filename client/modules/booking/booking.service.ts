@@ -9,8 +9,6 @@ import {
     BookingPriceDetails,
 } from "./booking.types";
 
-const EXTRA_BED_CHARGE = 500;
-
 class BookingService {
 
     // Calculate number of nights
@@ -90,17 +88,22 @@ class BookingService {
             );
 
             const extraBedPrice =
-                chargeableChildren * EXTRA_BED_CHARGE;
+                chargeableChildren * Number(roomType.extraPersonCharge);
 
             const totalPerNight = roomPrice + extraBedPrice;
 
             subtotal += totalPerNight * nights;
         }
 
-        // Tax and coupon calculations will be added
-        // after confirming the hotel's GST and discount rules.
-        const discountAmount = 0;
-        const taxAmount = 0;
+        const couponCode = data.couponCode?.trim().toUpperCase();
+        if (couponCode && couponCode !== "URBAN10") {
+            throw new Error("Invalid coupon code");
+        }
+
+        const discountAmount = couponCode
+            ? Math.round(subtotal * 0.1)
+            : 0;
+        const taxAmount = Math.round((subtotal - discountAmount) * 0.18);
 
         const totalAmount =
             subtotal - discountAmount + taxAmount;
@@ -149,7 +152,7 @@ class BookingService {
             );
 
             const totalPrice =
-                (roomPrice + chargeableChildren * EXTRA_BED_CHARGE)
+                (roomPrice + chargeableChildren * Number(roomType.extraPersonCharge))
                 * priceDetails.nights;
 
             rooms.push({
@@ -158,7 +161,7 @@ class BookingService {
                 adults: room.adults,
                 childAges: room.childAges,
                 pricePerNight:
-                    roomPrice + chargeableChildren * EXTRA_BED_CHARGE,
+                    roomPrice + chargeableChildren * Number(roomType.extraPersonCharge),
                 totalPrice,
             });
         }
@@ -177,6 +180,7 @@ class BookingService {
             discountAmount: priceDetails.discountAmount,
             taxAmount: priceDetails.taxAmount,
             totalAmount: priceDetails.totalAmount,
+            couponCode: data.couponCode?.trim().toUpperCase(),
 
             specialRequests: data.specialRequests,
 
