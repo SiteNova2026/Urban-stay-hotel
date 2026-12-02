@@ -1621,6 +1621,15 @@
     border-color: #0f1a2e;
   }
 
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  &:disabled:hover {
+    border-color: #e5e7eb;
+  }
+
   &.selected {
     border-color: #1e7b46;
     background: #f3faf6;

@@ -217,7 +217,7 @@ function RoomsPageContent() {
     const [billingAddress, setBillingAddress] = useState("");
 
     // Payment
-    const [payment, setPayment] = useState("online");
+    const [payment, setPayment] = useState("hotel");
 
     // Coupon
     const [couponInput, setCouponInput] = useState("");

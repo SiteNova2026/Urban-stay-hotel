@@ -4,7 +4,7 @@ type Props = {
 };
 
 const paymentOptions = [
-  ["online", "Online Payment", "Secure checkout by Razorpay"],
+  ["online", "Online Payment", "Temporarily unavailable"],
   ["hotel", "Pay at Hotel", ""],
 ];
 
@@ -21,6 +21,7 @@ export default function BookingPaymentStep({
           type="button"
           key={value}
           className={`payment-option ${payment === value ? "selected" : ""}`}
+          disabled={value === "online"}
           onClick={() => onPaymentChange(value)}
         >
           {payment === value ? "☑" : "○"} {label}
@@ -29,13 +30,8 @@ export default function BookingPaymentStep({
       ))}
 
       <p className="payment-note">
-        Online payments are completed securely in Razorpay Checkout. Card and UPI details are never entered on this site.
+        Online payment is temporarily unavailable. Please choose Pay at Hotel.
       </p>
-      {payment !== "hotel" && (
-        <p className="payment-note">
-          The final payable amount saved with your booking will be shown in Razorpay Checkout.
-        </p>
-      )}
     </section>
   );
 }
