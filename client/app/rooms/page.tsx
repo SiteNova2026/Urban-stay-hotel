@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Header from "@/components/layout/header";
 import BookingSearch from "@/components/room/BookingSearch";
 import RoomListing from "@/components/room/RoomListing";
@@ -9,8 +10,12 @@ export default function RoomsPage() {
         <>
         <Header />
         <main className="rooms-section" aria-label="Rooms page">
-            <BookingSearch />
-            <RoomListing />
+            <Suspense fallback={null}>
+                <BookingSearch />
+            </Suspense>
+            <Suspense fallback={null}>
+                <RoomListing />
+            </Suspense>
         </main>
         </>
     );

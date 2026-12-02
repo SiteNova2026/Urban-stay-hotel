@@ -325,6 +325,7 @@ export default function RoomsPage() {
 
                     {step === 1 && (
                         <BookingDatesStep
+                            today={today}
                             checkIn={checkIn}
                             checkOut={checkOut}
                             nights={nights}

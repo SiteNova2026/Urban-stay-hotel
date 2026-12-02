@@ -74,3 +74,5 @@ export interface CreateBookingRepositoryInput {
         totalPrice: number;
     }[];
 }
+
+

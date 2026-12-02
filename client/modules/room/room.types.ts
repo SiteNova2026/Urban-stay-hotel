@@ -35,3 +35,11 @@ export interface ApiRoom {
     extraPersonCharge: number | string;
     description: string | null;
 }
+
+export interface RoomSearchInput {
+    checkIn: string;
+    checkOut: string;
+    rooms: number;
+    adults: number;
+    childAges: number[];
+}

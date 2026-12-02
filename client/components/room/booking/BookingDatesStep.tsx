@@ -1,16 +1,6 @@
 import type { Room } from "./types";
 import { BookingPriceSummary } from "./BookingSteps";
 
-const getDate = (days: number) => {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
-};
-
 const getDateFromDate = (date: string, days: number) => {
   const next = new Date(date + "T00:00:00");
   next.setDate(next.getDate() + days);
@@ -22,6 +12,7 @@ const getDateFromDate = (date: string, days: number) => {
 };
 
 type Props = {
+  today: string;
   checkIn: string;
   checkOut: string;
   nights: number;
@@ -47,6 +38,7 @@ type Props = {
 };
 
 export default function BookingDatesStep({
+  today,
   checkIn,
   checkOut,
   nights,
@@ -77,7 +69,7 @@ export default function BookingDatesStep({
           <label>Check-in</label>
           <input
             type="date"
-            min={getDate(0)}
+            min={today}
             value={checkIn}
             onChange={(event) => onDateChange(event.target.value, "in")}
           />

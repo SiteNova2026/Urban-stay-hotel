@@ -2,8 +2,9 @@
 
 import contact from "../../utils/json/contact.json";
 import roomData from "../../utils/json/room.data.json";
-import { roomListing } from "../../utils/api/bookingapi";
+import { roomListing, searchBooking, type RoomAvailability } from "../../utils/api/bookingapi";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ApiRoom } from "../../modules/room/room.types";
 
 
@@ -20,10 +21,21 @@ type Room = Omit<ApiRoom, "priceForOne" | "priceForTwo" | "priceForThree" | "ext
 };
 
 export default function RoomListing() {
+  const params = useSearchParams();
+  const checkIn = params.get("checkIn") ?? "";
+  const checkOut = params.get("checkOut") ?? "";
+  const requestedRooms = Number(params.get("rooms")) || 1;
+  const adults = Number(params.get("adults")) || 2;
+  const childAgesParam = params.get("ages") ?? "";
+
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState(defaultMaximumPrice);
   const [sortBy, setSortBy] = useState("recommended");
   const [roomsData, setRoomsData] = useState<Room[]>([]);
+  const [availability, setAvailability] = useState<RoomAvailability[] | null>(null);
+  const [availabilityError, setAvailabilityError] = useState("");
+  const [isSearching, setIsSearching] = useState(false);
+
 
   useEffect(() => {
     const fetchRooms = async () => {
@@ -53,6 +65,52 @@ export default function RoomListing() {
     fetchRooms();
   }, []);
 
+  useEffect(() => {
+    if (!checkIn || !checkOut || checkOut <= checkIn) {
+      setAvailability(null);
+      setAvailabilityError("");
+      setIsSearching(false);
+      return;
+    }
+
+    let active = true;
+    setIsSearching(true);
+    setAvailabilityError("");
+
+    searchBooking({
+      checkIn,
+      checkOut,
+      rooms: requestedRooms,
+      adults,
+      childAges: childAgesParam
+        ? childAgesParam.split(",").map(Number).filter((age) => Number.isFinite(age))
+        : [],
+    })
+      .then((results) => {
+        if (active) setAvailability(results);
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setAvailability([]);
+          setAvailabilityError(
+            error instanceof Error ? error.message : "Could not check room availability.",
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setIsSearching(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [adults, checkIn, checkOut, childAgesParam, requestedRooms]);
+
+  const availabilityByRoomId = useMemo(
+    () => new Map(availability?.map((room) => [room.roomTypeId, room] as const) ?? []),
+    [availability],
+  );
+
   const minimumPrice = roomsData.length
     ? Math.min(...roomsData.map((room) => room.priceForOne))
     : defaultMinimumPrice;
@@ -69,15 +127,54 @@ export default function RoomListing() {
   };
 
   const rooms = useMemo(() => {
+    const totalGuests = adults + childAgesParam
+      .split(",")
+      .filter(Boolean).length;
+
     const filtered = roomsData.filter((room) => {
-      const matchesType = selectedTypes.length === 0 || selectedTypes.includes(room.name);
-      return matchesType && room.priceForOne <= maxPrice;
+      const matchesType =
+        selectedTypes.length === 0 ||
+        selectedTypes.includes(room.name);
+
+      const roomAvailability = availabilityByRoomId.get(room.id);
+
+      const matchesAvailability =
+        availability === null ||
+        (
+          roomAvailability !== undefined &&
+          roomAvailability.availableRooms >= requestedRooms
+        );
+
+      const matchesOccupancy =
+        room.maxOccupancy >= Math.ceil(totalGuests / requestedRooms);
+
+      const matchesPrice = room.priceForOne <= maxPrice;
+
+      return (
+        matchesType &&
+        matchesAvailability &&
+        matchesOccupancy &&
+        matchesPrice
+      );
     });
 
-    if (sortBy === "price-low") return [...filtered].sort((a, b) => a.priceForOne - b.priceForOne);
-    if (sortBy === "price-high") return [...filtered].sort((a, b) => b.priceForOne - a.priceForOne);
+    if (sortBy === "price-low") {
+      return [...filtered].sort(
+        (a, b) => a.priceForOne - b.priceForOne
+      );
+    }
+
+    if (sortBy === "price-high") {
+      return [...filtered].sort(
+        (a, b) => b.priceForOne - a.priceForOne
+      );
+    }
+
     return filtered;
-  }, [maxPrice, roomsData, selectedTypes, sortBy]);
+
+  }, [
+    availability,availabilityByRoomId, adults,childAgesParam,maxPrice,requestedRooms, roomsData,selectedTypes,sortBy
+  ]);
 
   return (
     <>
@@ -130,6 +227,11 @@ export default function RoomListing() {
             </aside>
 
             <div className="rooms-grid" aria-live="polite">
+              {isSearching && <p role="status">Checking room availability...</p>}
+              {availabilityError && <p role="alert">{availabilityError}</p>}
+              {!isSearching && !availabilityError && rooms.length === 0 && (
+                <p>No rooms are available for your selected dates and room count.</p>
+              )}
               {rooms.map((room) => (
                 <article className="room-card" key={room.id}>
                   <div className="room-card-image">
@@ -150,7 +252,9 @@ export default function RoomListing() {
                       ))}
                     </p>
                     <p className="room-card-price"><strong>&#8377;{room.priceForOne.toLocaleString("en-IN")}</strong> <span>/night</span></p>
-                    <p className="room-card-availability">{room.totalRooms} Rooms Available</p>
+                    <p className="room-card-availability">
+                      {availabilityByRoomId.get(room.id)?.availableRooms ?? room.totalRooms} Rooms Available
+                    </p>
                     <a className="room-card-button" href="/book-now">Book Now</a>
                   </div>
                 </article>
