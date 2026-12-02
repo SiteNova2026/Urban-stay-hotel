@@ -13,6 +13,11 @@ export default function BookingRoomDetails({
   availabilityError: boolean;
 }) {
   const image = roomData.rooms.find((item) => item.name === room.name)?.image;
+  const rates = [
+    { guests: 1, price: room.price },
+    ...(room.priceForTwo === null ? [] : [{ guests: 2, price: room.priceForTwo }]),
+    ...(room.priceForThree === null ? [] : [{ guests: 3, price: room.priceForThree }]),
+  ].filter((rate) => rate.guests <= room.guests);
 
   return (
     <>
@@ -23,7 +28,20 @@ export default function BookingRoomDetails({
         <div className="room-info">
           <h2>{room.name}</h2>
           <p>{room.description}</p>
-          <h3>{money(room.price)}<small> / night + taxes</small></h3>
+          <h3>Rates per night<small> + taxes</small></h3>
+          <ul className="room-rate-list">
+            {rates.map(({ guests, price }) => (
+              <li key={guests}>
+                <span>{guests} {guests === 1 ? "Person" : "Persons"}</span>
+                <strong>{money(price)}</strong>
+              </li>
+            ))}
+          </ul>
+          {room.extraPersonCharge > 0 && (
+            <p className="room-extra-charge">
+              Third-person extra pax charge: {money(room.extraPersonCharge)}
+            </p>
+          )}
           <span className="available">
             {availabilityError
               ? "Availability unavailable"
