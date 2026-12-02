@@ -262,7 +262,8 @@ function RoomsPageContent() {
                             <a href="/rooms?loader=1" className="back-link">Back to rooms</a>
                             <h1>Book Your Stay</h1>
                         </div>
-                        <div className={roomError ? "warn" : ""} role={roomError ? "alert" : "status"}>
+                        <div className={roomError ? "warn" : "room-loading"} role={roomError ? "alert" : "status"}>
+                            {!roomError && <span className="room-loading-spinner" aria-hidden="true" />}
                             {roomError || "Loading room details..."}
                         </div>
                     </div>

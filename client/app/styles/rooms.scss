@@ -1742,6 +1742,37 @@
   font-size: var(--font12);
 }
 
+.room-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--muted-text);
+  font-size: var(--font12);
+}
+
+.room-loading-spinner {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border: 2px solid #d6d3ce;
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: room-loading-spin 0.8s linear infinite;
+}
+
+@keyframes room-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-loading-spinner {
+    animation: none;
+  }
+}
+
 /* =========================================
    BUTTON STATES
 ========================================= */

@@ -13,7 +13,7 @@ import { ApiRoom } from "../../modules/room/room.types";
 
 const defaultMinimumPrice = roomData.filters.minPrice;
 const defaultMaximumPrice = roomData.filters.maxPrice;
-const minimumRoomsLoaderDuration = 2000;
+const minimumRoomsLoaderDuration = 2300;
 
 type Room = Omit<ApiRoom, "priceForOne" | "priceForTwo" | "priceForThree" | "extraPersonCharge"> & {
   priceForOne: number;
