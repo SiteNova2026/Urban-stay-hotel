@@ -11,14 +11,6 @@ export default function UrbanStayPage() {
   useEffect(() => {
     setYear(String(new Date().getFullYear()));
 
-    const menuToggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
-    const primaryNavigation = document.querySelector<HTMLElement>("#primary-navigation");
-
-    const closeNavigation = () => {
-      menuToggle?.setAttribute("aria-expanded", "false");
-      primaryNavigation?.classList.remove("is-open");
-    };
-
     const scrollToHash = (hash: string, behavior: ScrollBehavior = "smooth") => {
       if (!hash) {
         window.scrollTo({ top: 0, behavior });
@@ -34,27 +26,18 @@ export default function UrbanStayPage() {
       window.scrollTo({ top: Math.max(0, targetTop), behavior });
     };
 
-    const handleMenuToggle = () => {
-      if (!menuToggle || !primaryNavigation) return;
-      const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
-      menuToggle.setAttribute("aria-expanded", String(!isExpanded));
-      primaryNavigation.classList.toggle("is-open", !isExpanded);
-    };
-
     const handleHashLink = (event: MouseEvent) => {
       const link = event.currentTarget as HTMLAnchorElement;
       const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
       if (!target) return;
 
       event.preventDefault();
-      closeNavigation();
       if (window.location.hash !== link.hash) window.history.pushState(null, "", link.hash);
 
       const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
       scrollToHash(link.hash, behavior);
     };
 
-    menuToggle?.addEventListener("click", handleMenuToggle);
     const hashLinks = document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]');
     hashLinks.forEach((link) => link.addEventListener("click", handleHashLink));
 
@@ -67,7 +50,6 @@ export default function UrbanStayPage() {
     window.addEventListener("load", handleLoad);
 
     return () => {
-      menuToggle?.removeEventListener("click", handleMenuToggle);
       hashLinks.forEach((link) => link.removeEventListener("click", handleHashLink));
       window.removeEventListener("popstate", handlePopState);
       window.removeEventListener("load", handleLoad);
