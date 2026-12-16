@@ -110,3 +110,6 @@ Desktop.ini
 # Keep production uploads in persistent storage
 # ==========================================
 /public/uploads/
+
+.vercel
+.env*

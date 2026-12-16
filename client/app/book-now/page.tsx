@@ -217,7 +217,7 @@ function RoomsPageContent() {
     const [billingAddress, setBillingAddress] = useState("");
 
     // Payment
-    const [payment, setPayment] = useState("online");
+    const [payment, setPayment] = useState("hotel");
 
     // Coupon
     const [couponInput, setCouponInput] = useState("");
@@ -691,7 +691,12 @@ function RoomsPageContent() {
 
                     {step !== 5 && (
                         <>
-                            <BookingRoomDetails room={selectedRoom} selectedRooms={rooms} />
+                            <BookingRoomDetails
+                                room={selectedRoom}
+                                availableRooms={availableRoomCount}
+                                availabilityError={Boolean(availabilityError)}
+                                
+                            />
                             <BookingStepIndicator step={step} />
                         </>
                     )}

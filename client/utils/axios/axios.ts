@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const baseURL = process.env.VITE_BASE_API_URL || "http://localhost:3000";
+const baseURL = process.env.VITE_BASE_API_URL || "";
 
 export const adminApi = axios.create({
     baseURL,

@@ -3,8 +3,21 @@ import roomData from "../../../utils/json/room.data.json";
 
 export const money = (amount: number) => "₹" + Math.round(amount).toLocaleString("en-IN");
 
-export default function BookingRoomDetails({ room, selectedRooms }: { room: Room; selectedRooms: number }) {
+export default function BookingRoomDetails({
+  room,
+  availableRooms,
+  availabilityError,
+}: {
+  room: Room;
+  availableRooms: number | null;
+  availabilityError: boolean;
+}) {
   const image = roomData.rooms.find((item) => item.name === room.name)?.image;
+  const rates = [
+    { guests: 1, price: room.price },
+    ...(room.priceForTwo === null ? [] : [{ guests: 2, price: room.priceForTwo }]),
+    ...(room.priceForThree === null ? [] : [{ guests: 3, price: room.priceForThree }]),
+  ].filter((rate) => rate.guests <= room.guests);
 
   return (
     <>
@@ -15,8 +28,27 @@ export default function BookingRoomDetails({ room, selectedRooms }: { room: Room
         <div className="room-info">
           <h2>{room.name}</h2>
           <p>{room.description}</p>
-          <h3>{money(room.price)}<small> / night + taxes</small></h3>
-          <span className="available">{room.available - selectedRooms + 1} Rooms Available for your dates</span>
+          <h3>Rates per night<small> + taxes</small></h3>
+          <ul className="room-rate-list">
+            {rates.map(({ guests, price }) => (
+              <li key={guests}>
+                <span>{guests} {guests === 1 ? "Person" : "Persons"}</span>
+                <strong>{money(price)}</strong>
+              </li>
+            ))}
+          </ul>
+          {room.extraPersonCharge > 0 && (
+            <p className="room-extra-charge">
+              Third-person extra pax charge: {money(room.extraPersonCharge)}
+            </p>
+          )}
+          <span className="available">
+            {availabilityError
+              ? "Availability unavailable"
+              : availableRooms === null
+                ? "Checking availability..."
+                : `${availableRooms} Rooms Available for your dates`}
+          </span>
         </div>
       </section>
       <section className="room-details">
