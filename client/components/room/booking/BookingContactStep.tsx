@@ -36,7 +36,7 @@ export default function BookingContactStep({
   onBillingAddressChange,
 }: Props) {
   return (
-    <section className="next-step">
+    <section className="next-step contact-step">
       <h3>Contact Details</h3>
 
       <div className="box form-box">

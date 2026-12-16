@@ -658,7 +658,6 @@ function RoomsPageContent() {
 
         setFormError("");
         setStep((value) => value + 1);
-        window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     const previousStep = () => {
@@ -672,7 +671,7 @@ function RoomsPageContent() {
             <Header />
 
             <main className="booking-page">
-                <div className="booking-container">
+                <div className={`booking-container${step === 2 ? " booking-contact-container" : ""}`}>
 
                     <div className="booking-heading">
                         <a href="/rooms?loader=1" className="back-link">
@@ -824,7 +823,7 @@ function RoomsPageContent() {
                     {/* VALIDATION MESSAGE */}
 
                     {formError && step !== 5 && step !== 6 && (
-                        <div className="warn" role="alert">
+                        <div className={`warn${step === 2 ? " booking-form-error" : ""}`} role="alert">
                             {formError}
                         </div>
                     )}
