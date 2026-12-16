@@ -671,7 +671,7 @@ function RoomsPageContent() {
             <Header />
 
             <main className="booking-page">
-                <div className={`booking-container${step === 2 ? " booking-contact-container" : ""}`}>
+                <div className={`booking-container${step >= 2 && step <= 4 ? " booking-focused-container" : ""}`}>
 
                     <div className="booking-heading">
                         <a href="/rooms?loader=1" className="back-link">

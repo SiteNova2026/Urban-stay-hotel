@@ -40,7 +40,7 @@ export default function BookingReviewStep(props: Props) {
   const image = roomData.rooms.find((item) => item.name === props.room.name)?.image;
 
   return (
-    <section className="next-step">
+    <section className="next-step review-step">
       <h3>Booking Summary</h3>
 
       <div className="review-card">

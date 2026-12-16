@@ -13,7 +13,7 @@ export default function BookingPaymentStep({
   onPaymentChange,
 }: Props) {
   return (
-    <section className="next-step">
+    <section className="next-step payment-step">
       <h3>Choose Payment Method</h3>
 
       {paymentOptions.map(([value, label, detail]) => (

@@ -827,9 +827,12 @@
   grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   margin-bottom: 15px;
+  max-width: 1000px;
+  padding-left: 0;
 
   @media screen and (min-width:1200px) {
     margin-bottom: 28px;
+    
   }
 
   div {
@@ -1182,7 +1185,13 @@
   }
 }
 
-.booking-contact-container .booking-actions {
+.review-step,
+.payment-step {
+  width: min(100%, 820px);
+  max-width: 820px;
+}
+
+.booking-focused-container .booking-actions {
   max-width: 820px;
   margin-inline: auto;
 }
