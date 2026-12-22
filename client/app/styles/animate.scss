@@ -1,0 +1,298 @@
+/**
+ * ----------------------------------------
+ * animation fade-in
+ * ----------------------------------------
+ */
+.fade-in.is-animated {
+-webkit-animation: fade-in 1.2s cubic-bezier(0.39, 0.575, 0.565, 1) var(--scroll-delay, 0.05s) both;
+  animation: fade-in 1.2s cubic-bezier(0.39, 0.575, 0.565, 1) var(--scroll-delay, 0.05s) both;
+}
+
+.has-scroll-animations .fade-in:not(.is-animated) {
+  opacity: 0;
+}
+
+@-webkit-keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+/**
+ * ----------------------------------------
+ * animation fade-in-right
+ * ----------------------------------------
+ */
+.fade-in-right.is-animated {
+  -webkit-animation: fade-in-right 0.6s cubic-bezier(0.39, 0.575, 0.565, 1) var(--scroll-delay, 0.05s) both;
+  animation: fade-in-right 0.6s cubic-bezier(0.39, 0.575, 0.565, 1) var(--scroll-delay, 0.05s) both;
+}
+
+.has-scroll-animations .fade-in-right:not(.is-animated) {
+  opacity: 0;
+  transform: translateX(50px);
+}
+
+@-webkit-keyframes fade-in-right {
+  0% {
+    -webkit-transform: translateX(50px);
+    transform: translateX(50px);
+    opacity: 0;
+  }
+
+  100% {
+    -webkit-transform: translateX(0);
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-right {
+  0% {
+    -webkit-transform: translateX(50px);
+    transform: translateX(50px);
+    opacity: 0;
+  }
+
+  100% {
+    -webkit-transform: translateX(0);
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/**
+ * ----------------------------------------
+ * animation fade-in-left
+ * ----------------------------------------
+ */
+.fade-in-left.is-animated {
+  -webkit-animation: fade-in-left 0.6s cubic-bezier(0.39, 0.575, 0.565, 1) var(--scroll-delay, 0.05s) both;
+  animation: fade-in-left 0.6s cubic-bezier(0.39, 0.575, 0.565, 1) var(--scroll-delay, 0.05s) both;
+}
+
+.has-scroll-animations .fade-in-left:not(.is-animated) {
+  opacity: 0;
+  transform: translateX(-50px);
+}
+
+@-webkit-keyframes fade-in-left {
+  0% {
+    -webkit-transform: translateX(-50px);
+    transform: translateX(-50px);
+    opacity: 0;
+  }
+
+  100% {
+    -webkit-transform: translateX(0);
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-left {
+  0% {
+    -webkit-transform: translateX(-50px);
+    transform: translateX(-50px);
+    opacity: 0;
+  }
+
+  100% {
+    -webkit-transform: translateX(0);
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/**
+ * ----------------------------------------
+ * animation fade-in-top
+ * ----------------------------------------
+ */
+.fade-in-top.is-animated {
+  -webkit-animation: fade-in-top 0.6s cubic-bezier(0.39, 0.575, 0.565, 1) var(--scroll-delay, 0.05s) both;
+  animation: fade-in-top 0.6s cubic-bezier(0.39, 0.575, 0.565, 1) var(--scroll-delay, 0.05s) both;
+}
+
+.has-scroll-animations .fade-in-top:not(.is-animated) {
+  opacity: 0;
+  transform: translateY(-50px);
+}
+
+@-webkit-keyframes fade-in-top {
+  0% {
+    -webkit-transform: translateY(-50px);
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+
+  100% {
+    -webkit-transform: translateY(0);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-top {
+  0% {
+    -webkit-transform: translateY(-50px);
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+
+  100% {
+    -webkit-transform: translateY(0);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/**
+ * ----------------------------------------
+ * animation fade-in-bottom
+ * ----------------------------------------
+ */
+.fade-in-bottom.is-animated {
+  -webkit-animation: fade-in-bottom 0.6s cubic-bezier(0.39, 0.575, 0.565, 1) var(--scroll-delay, 0.05s) both;
+  animation: fade-in-bottom 0.6s cubic-bezier(0.39, 0.575, 0.565, 1) var(--scroll-delay, 0.05s) both;
+}
+
+.has-scroll-animations .fade-in-bottom:not(.is-animated) {
+  opacity: 0;
+  transform: translateY(50px);
+}
+
+@-webkit-keyframes fade-in-bottom {
+  0% {
+    -webkit-transform: translateY(50px);
+    transform: translateY(50px);
+    opacity: 0;
+  }
+
+  100% {
+    -webkit-transform: translateY(0);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-bottom {
+  0% {
+    -webkit-transform: translateY(50px);
+    transform: translateY(50px);
+    opacity: 0;
+  }
+
+  100% {
+    -webkit-transform: translateY(0);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/**
+ * ----------------------------------------
+ * animation text-pop-up-top
+ * ----------------------------------------
+ */
+.has-scroll-animations .text-pop-up-top:not(.is-animated) {
+  opacity: 0;
+  transform: translateY(-50px);
+}
+
+.text-pop-up-top.is-animated {
+  -webkit-animation: text-pop-up-top 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--scroll-delay, 0.05s) both;
+  animation: text-pop-up-top 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--scroll-delay, 0.05s) both;
+  -webkit-transform: translateY(-50px);
+  transform: translateY(-50px);
+  -webkit-transform-origin: 50% 50%;
+  transform-origin: 50% 50%;
+  text-shadow: 0 1px 0 #cccccc, 0 2px 0 #cccccc, 0 3px 0 #cccccc, 0 4px 0 #cccccc, 0 5px 0 #cccccc, 0 6px 0 #cccccc, 0 7px 0 #cccccc, 0 8px 0 #cccccc, 0 9px 0 #cccccc, 0 50px 30px rgba(0, 0, 0, 0.3);
+}
+
+@-webkit-keyframes text-pop-up-top {
+  0% {
+    -webkit-transform: translateY(12px);
+    transform: translateY(12px);
+    opacity: 0;
+  }
+
+  100% {
+    -webkit-transform: translateY(0);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes text-pop-up-top {
+  0% {
+    -webkit-transform: translateY(12px);
+    transform: translateY(12px);
+    opacity: 0;
+  }
+
+  100% {
+    -webkit-transform: translateY(0);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.has-scroll-reveal .reveal-on-scroll {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition:
+    opacity 650ms cubic-bezier(.2, .7, .2, 1),
+    translate 650ms cubic-bezier(.2, .7, .2, 1);
+  will-change: opacity, transform;
+}
+
+.has-scroll-reveal .reveal-on-scroll[data-reveal="left"] {
+  translate: -1.5rem 0;
+}
+
+.has-scroll-reveal .reveal-on-scroll[data-reveal="right"] {
+  translate: 1.5rem 0;
+}
+
+.has-scroll-reveal .reveal-on-scroll.is-visible {
+  opacity: 1;
+  translate: 0 0;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .fade-in-right,
+  .fade-in-left,
+  .fade-in-top,
+  .fade-in-bottom,
+  .text-pop-up-top {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .has-scroll-reveal .reveal-on-scroll,
+  .has-scroll-reveal .reveal-on-scroll[data-reveal="left"],
+  .has-scroll-reveal .reveal-on-scroll[data-reveal="right"] {
+    opacity: 1;
+    translate: none;
+    transition: none;
+    will-change: auto;
+  }
+}
