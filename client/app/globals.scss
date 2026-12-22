@@ -373,6 +373,10 @@ a {
 
 .site-nav {
   margin-left: auto;
+
+  @media screen and (min-width:800px) {
+    margin: auto;
+  }
 }
 
 .nav-links {
@@ -852,6 +856,13 @@ a {
 
 }
 
+.room-image-wrap {
+  position: relative;
+  min-width: 0;
+  min-height: 365px;
+  overflow: hidden;
+}
+
 .room-photo {
   display: block;
   width: 100%;
@@ -859,6 +870,23 @@ a {
   min-height: 365px;
   object-fit: cover;
   object-position: center;
+  transition: transform 650ms cubic-bezier(.2, .7, .2, 1);
+}
+
+.room-feature:hover {
+  .room-photo {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes room-image-shine {
+  from {
+    left: -65%;
+  }
+
+  to {
+    left: 125%;
+  }
 }
 
 .room-details {
@@ -875,7 +903,15 @@ a {
 }
 
 .room-meta span {
-  padding-inline: 3px;
+  display: inline-block;
+  width: 1.7em;
+  color: var(--brown);
+  text-align: center;
+  transition: color 180ms ease;
+}
+
+.room-feature:hover .room-meta span {
+  color: var(--brown-hover);
 }
 
 .room-details h3 {
@@ -883,6 +919,14 @@ a {
   font-family: Georgia, "Times New Roman", serif;
   font-size: var(--font30);
   font-weight: 400;
+  transition: color 180ms ease;
+}
+
+.room-feature:hover {
+  .room-details h3 {
+    color: var(--brown-hover);
+  }
+  .room-rule{} 
 }
 
 .room-rule {
@@ -891,6 +935,7 @@ a {
   height: 1px;
   margin-block: 14px;
   background: var(--brown);
+   transition: background-color 180ms ease;
 }
 
 .room-description {
@@ -904,6 +949,8 @@ a {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px 16px;
   margin-top: 24px;
+  padding-block: 18px;
+  border-block: 1px solid var(--line-warm);
   list-style: none;
 }
 
@@ -926,12 +973,96 @@ a {
 }
 
 .room-note {
-  margin-top: 24px;
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
   padding: 11px 12px;
   border-left: 1px solid var(--brown);
   background: #E3D5B866;
   color: var(--muted-text);
   font-size: var(--font10-5);
+}
+
+.room-booking-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.room-reserve-button {
+  position: relative;
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+  isolation: isolate;
+  gap: 8px;
+  padding-inline: 16px;
+  background: var(--brown);
+  color: var(--white);
+  font-size: var(--font10-5);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background-color 160ms ease;
+}
+
+.room-reserve-button>span {
+  position: relative;
+  z-index: 1;
+}
+
+.room-reserve-button::after {
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: -65%;
+  width: 42%;
+  background: linear-gradient(100deg,
+      transparent,
+      rgb(255 231 167 / 78%),
+      transparent);
+  content: "";
+  pointer-events: none;
+  transform: skewX(-20deg);
+}
+
+.room-feature:hover {
+  .room-reserve-button {
+    background: var(--brown-hover);
+  }
+
+  .room-reserve-button::after,
+  .room-reserve-button::after {
+    animation: room-image-shine 850ms ease-out;
+  }
+}
+
+.room-reserve-button:hover::after,
+.room-reserve-button:focus-visible::after {
+  animation: room-image-shine 850ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .room-photo,
+  .room-details h3,
+  .room-meta span {
+    transition: none;
+  }
+
+  .room-image-wrap:hover .room-photo {
+    transform: none;
+  }
+
+  .room-reserve-button:hover::after,
+  .room-reserve-button:focus-visible::after {
+    animation: none;
+  }
 }
 
 .promise-section {
@@ -2028,10 +2159,23 @@ svg {
     order: -1;
   }
 
-  .room-photo {
-    height: auto;
-    aspect-ratio: 1.35;
+  .room-feature-reverse .room-image-wrap {
+    order: -1;
+  }
+
+  .room-image-wrap {
     min-height: 0;
+    aspect-ratio: 1.35;
+  }
+
+  .room-photo {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .room-booking-row {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .promise-grid {
@@ -2220,6 +2364,10 @@ svg {
   }
 
   .room-photo {
+    height: 100%;
+  }
+
+  .room-image-wrap {
     aspect-ratio: 1.1;
   }
 

@@ -306,11 +306,13 @@ export default function UrbanStayPage() {
               data-scroll-animate
               data-scroll-delay="120"
             >
-              <img
-                className="room-photo"
-                src="/images/bed-5.jpg"
-                alt="Deluxe room with white linens, warm orange accents, and a swan towel arrangement"
-              />
+              <div className="room-image-wrap">
+                <img
+                  className="room-photo"
+                  src="/images/bed-5.jpg"
+                  alt="Deluxe room with white linens, warm orange accents, and a swan towel arrangement"
+                />
+              </div>
               <div className="room-details">
                 <p className="room-meta">
                   2 rooms <span>&middot;</span> Ground floor
@@ -332,9 +334,15 @@ export default function UrbanStayPage() {
                   <li>Free Wi-Fi</li>
                   <li>Daily housekeeping</li>
                 </ul>
-                <p className="room-note">
-                  Government-issued photo ID mandatory at check-in.
-                </p>
+                <div className="room-booking-row">
+                  <p className="room-note">
+                    Government-issued photo ID mandatory at check-in.
+                  </p>
+                  <Link className="room-reserve-button" href="/rooms">
+                    <span>Reserve room</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
+                </div>
               </div>
             </article>
 
@@ -363,15 +371,23 @@ export default function UrbanStayPage() {
                   <li>Free Wi-Fi</li>
                   <li>Power backup</li>
                 </ul>
-                <p className="room-note">
-                  Only registered guests permitted to stay in the room.
-                </p>
+                <div className="room-booking-row">
+                  <p className="room-note">
+                    Only registered guests permitted to stay in the room.
+                  </p>
+                  <Link className="room-reserve-button" href="/rooms">
+                    <span>Reserve room</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
+                </div>
               </div>
-              <img
-                className="room-photo"
-                src="/images/bed-4.jpg"
-                alt="Double bed room with two beds, white linens, and orange runners"
-              />
+              <div className="room-image-wrap">
+                <img
+                  className="room-photo"
+                  src="/images/bed-4.jpg"
+                  alt="Double bed room with two beds, white linens, and orange runners"
+                />
+              </div>
             </article>
 
             <article
@@ -379,11 +395,13 @@ export default function UrbanStayPage() {
               data-scroll-animate
               data-scroll-delay="120"
             >
-              <img
-                className="room-photo"
-                src="/images/bed-2.jpg"
-                alt="Single bed room with orange runner and a folded towel arrangement"
-              />
+              <div className="room-image-wrap">
+                <img
+                  className="room-photo"
+                  src="/images/bed-2.jpg"
+                  alt="Single bed room with orange runner and a folded towel arrangement"
+                />
+              </div>
               <div className="room-details">
                 <p className="room-meta">
                   5 rooms <span>&middot;</span> All floors
@@ -404,14 +422,20 @@ export default function UrbanStayPage() {
                   <li>Free Wi-Fi</li>
                   <li>Comfortable mattress</li>
                 </ul>
-                <p className="room-note">
-                  Full payment or advance required at check-in.
-                </p>
+                <div className="room-booking-row">
+                  <p className="room-note">
+                    Full payment or advance required at check-in.
+                  </p>
+                  <Link className="room-reserve-button" href="/rooms">
+                    <span>Reserve room</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
+                </div>
               </div>
             </article>
 
             <article
-              className="room-feature room-feature-reversefade-in-bottom"
+              className="room-feature room-feature-reverse fade-in-bottom"
               data-scroll-animate
               data-scroll-delay="120"
             >
@@ -435,15 +459,23 @@ export default function UrbanStayPage() {
                   <li>Free Wi-Fi</li>
                   <li>Enhanced room service</li>
                 </ul>
-                <p className="room-note">
-                  Early check-in &amp; late check-out subject to availability.
-                </p>
+                <div className="room-booking-row">
+                  <p className="room-note">
+                    Early check-in &amp; late check-out subject to availability.
+                  </p>
+                  <Link className="room-reserve-button" href="/rooms">
+                    <span>Reserve room</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </Link>
+                </div>
               </div>
-              <img
-                className="room-photo"
-                src="/images/bed-5.jpg"
-                alt="Suite room with a king bed, warm orange runner, and towel swan"
-              />
+              <div className="room-image-wrap">
+                <img
+                  className="room-photo"
+                  src="/images/bed-5.jpg"
+                  alt="Suite room with a king bed, warm orange runner, and towel swan"
+                />
+              </div>
             </article>
           </div>
         </section>
