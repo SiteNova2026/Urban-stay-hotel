@@ -1,3 +1,4 @@
+console.log("loading...........")
 const menuToggle = document.querySelector(".menu-toggle");
 const primaryNavigation = document.querySelector("#primary-navigation");
 const siteHeader = document.querySelector(".site-header");
@@ -132,3 +133,4 @@ fetch("./contact.json")
     .catch((error) => {
         if (window.location.protocol !== "file:") console.error(error);
     });
+
