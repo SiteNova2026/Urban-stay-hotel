@@ -238,15 +238,7 @@ function RoomsPageContent() {
         if (!booking) return;
 
         const timeout = window.setTimeout(() => {
-            const params = new URLSearchParams({
-                checkIn,
-                checkOut,
-                rooms: String(rooms),
-                adults: String(adults),
-                ages: childAges.join(","),
-            });
-            params.set("loader", "1");
-            router.replace(`/rooms?${params.toString()}`);
+            window.location.assign("https://reservations.hotel-spider.com/03u6a0aa2bacc540");
         }, 5 * 60 * 1000);
 
         return () => window.clearTimeout(timeout);
@@ -259,7 +251,7 @@ function RoomsPageContent() {
                 <main className="booking-page">
                     <div className="booking-container">
                         <div className="booking-heading">
-                            <a href="/rooms?loader=1" className="back-link">Back to rooms</a>
+                            <a href="https://reservations.hotel-spider.com/03u6a0aa2bacc540" className="back-link">Back to rooms</a>
                             <h1>Book Your Stay</h1>
                         </div>
                         <div className={roomError ? "warn" : "room-loading"} role={roomError ? "alert" : "status"}>
@@ -674,7 +666,7 @@ function RoomsPageContent() {
                 <div className={`booking-container${step >= 2 && step <= 4 ? " booking-focused-container" : ""}`}>
 
                     <div className="booking-heading">
-                        <a href="/rooms?loader=1" className="back-link">
+                        <a href="https://reservations.hotel-spider.com/03u6a0aa2bacc540" className="back-link">
                             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none">
                                 <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                             </svg>
@@ -695,7 +687,7 @@ function RoomsPageContent() {
                                 room={selectedRoom}
                                 availableRooms={availableRoomCount}
                                 availabilityError={Boolean(availabilityError)}
-                                
+
                             />
                             <BookingStepIndicator step={step} />
                         </>

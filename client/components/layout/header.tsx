@@ -96,7 +96,7 @@ export default function Header() {
                 return (
                   <li key={id}>
                     <a
-                      href={id === "rooms" ? "/rooms" : sectionHref(id)}
+                      href={id === "rooms" ? "https://reservations.hotel-spider.com/03u6a0aa2bacc540" : sectionHref(id)}
                       aria-current={isActive ? (pathname === "/" ? "location" : "page") : undefined}
                       onClick={() => setIsMenuOpen(false)}
                     >
@@ -107,7 +107,7 @@ export default function Header() {
               })}
             </ul>
           </nav>
-          <a className="book-button" href="/rooms">
+          <a className="book-button" href="https://reservations.hotel-spider.com/03u6a0aa2bacc540">
             Book now
           </a>
         </div>

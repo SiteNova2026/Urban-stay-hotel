@@ -338,7 +338,7 @@ export default function UrbanStayPage() {
                   <p className="room-note">
                     Government-issued photo ID mandatory at check-in.
                   </p>
-                  <Link className="room-reserve-button" href="/rooms">
+                  <Link className="room-reserve-button" href="https://reservations.hotel-spider.com/03u6a0aa2bacc540">
                     <span>Reserve room</span>
                     <span aria-hidden="true">&rarr;</span>
                   </Link>
@@ -375,7 +375,7 @@ export default function UrbanStayPage() {
                   <p className="room-note">
                     Only registered guests permitted to stay in the room.
                   </p>
-                  <Link className="room-reserve-button" href="/rooms">
+                  <Link className="room-reserve-button" href="https://reservations.hotel-spider.com/03u6a0aa2bacc540">
                     <span>Reserve room</span>
                     <span aria-hidden="true">&rarr;</span>
                   </Link>
@@ -426,7 +426,7 @@ export default function UrbanStayPage() {
                   <p className="room-note">
                     Full payment or advance required at check-in.
                   </p>
-                  <Link className="room-reserve-button" href="/rooms">
+                  <Link className="room-reserve-button" href="https://reservations.hotel-spider.com/03u6a0aa2bacc540">
                     <span>Reserve room</span>
                     <span aria-hidden="true">&rarr;</span>
                   </Link>
@@ -463,7 +463,7 @@ export default function UrbanStayPage() {
                   <p className="room-note">
                     Early check-in &amp; late check-out subject to availability.
                   </p>
-                  <Link className="room-reserve-button" href="/rooms">
+                  <Link className="room-reserve-button" href="https://reservations.hotel-spider.com/03u6a0aa2bacc540">
                     <span>Reserve room</span>
                     <span aria-hidden="true">&rarr;</span>
                   </Link>
@@ -612,29 +612,29 @@ export default function UrbanStayPage() {
               </div>
               <ul className="facilities-list">
                 {[
-                    { title: "Air-Conditioned Rooms", detail: "All 27 rooms", Icon: Wind },
-                    { title: "Free High-Speed Wi-Fi", detail: "Entire property", Icon: Wifi },
-                    { title: "CCTV Surveillance", detail: "24-hour monitoring", Icon: ShieldCheck },
-                    { title: "Daily Housekeeping", detail: "Every morning", Icon: Sparkles },
-                    { title: "Modern Bathrooms", detail: "Hot & cold water", Icon: Bath },
-                    { title: "LED TV", detail: "Cable connection", Icon: Tv },
-                    { title: "Power Backup", detail: "Uninterrupted", Icon: Zap },
-                    { title: "Ample Parking", detail: "On-site", Icon: Car },
-                    { title: "24-Hour Front Desk", detail: "Always staffed", Icon: Bell },
-                    { title: "Comfortable Bedding", detail: "Quality mattresses", Icon: Bed },
-                    { title: "Laundry Service", detail: "On request", Icon: CheckCircle2 },
-                    { title: "Printer & Scanner", detail: "Business facility", Icon: Printer },
-                  ].map(({ title, detail, Icon }) => (
-                    <li key={title} className="fade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120">
-                      <Icon className="facility-icon" aria-hidden="true" />
-                      <span>
-                        <strong>{title}</strong>
-                        <small>{detail}</small>
-                      </span>
-                    </li>
-                  ))}
+                  { title: "Air-Conditioned Rooms", detail: "All 27 rooms", Icon: Wind },
+                  { title: "Free High-Speed Wi-Fi", detail: "Entire property", Icon: Wifi },
+                  { title: "CCTV Surveillance", detail: "24-hour monitoring", Icon: ShieldCheck },
+                  { title: "Daily Housekeeping", detail: "Every morning", Icon: Sparkles },
+                  { title: "Modern Bathrooms", detail: "Hot & cold water", Icon: Bath },
+                  { title: "LED TV", detail: "Cable connection", Icon: Tv },
+                  { title: "Power Backup", detail: "Uninterrupted", Icon: Zap },
+                  { title: "Ample Parking", detail: "On-site", Icon: Car },
+                  { title: "24-Hour Front Desk", detail: "Always staffed", Icon: Bell },
+                  { title: "Comfortable Bedding", detail: "Quality mattresses", Icon: Bed },
+                  { title: "Laundry Service", detail: "On request", Icon: CheckCircle2 },
+                  { title: "Printer & Scanner", detail: "Business facility", Icon: Printer },
+                ].map(({ title, detail, Icon }) => (
+                  <li key={title} className="fade-in-bottom"
+                    data-scroll-animate
+                    data-scroll-delay="120">
+                    <Icon className="facility-icon" aria-hidden="true" />
+                    <span>
+                      <strong>{title}</strong>
+                      <small>{detail}</small>
+                    </span>
+                  </li>
+                ))}
               </ul>
               <p className="facilities-panel-footer">
                 All facilities subject to availability <span>&middot;</span>{" "}
@@ -699,8 +699,8 @@ export default function UrbanStayPage() {
                 ],
               ].map(([id, label, title, copy]) => (
                 <article className="guideline-item fade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120" id={id} key={id}>
+                  data-scroll-animate
+                  data-scroll-delay="120" id={id} key={id}>
                   <p className="guideline-label">{label}</p>
                   <h3>{title}</h3>
                   <p>{copy}</p>
@@ -723,23 +723,23 @@ export default function UrbanStayPage() {
             <div className="gallery-heading">
               <div>
                 <p className="gallery-kickerfade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120">
+                  data-scroll-animate
+                  data-scroll-delay="120">
                   <span></span> Visual story
                 </p>
                 <h2 id="gallery-title fade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120">
+                  data-scroll-animate
+                  data-scroll-delay="120">
                   A Glimpse
                   <br />
                   <em className="fade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120">Inside Urban Stay</em>
+                    data-scroll-animate
+                    data-scroll-delay="120">Inside Urban Stay</em>
                 </h2>
               </div>
               <p className="fade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120">
+                data-scroll-animate
+                data-scroll-delay="120">
                 Every space is designed with purpose. Every detail considered.
                 Add your own images to bring this gallery to life.
               </p>
@@ -825,8 +825,8 @@ export default function UrbanStayPage() {
                 </p>
               </details>
               <details className="faq-item fade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120">
+                data-scroll-animate
+                data-scroll-delay="120">
                 <summary>
                   Is parking available at Urban Stay?
                   <span className="faq-toggle" aria-hidden="true"></span>
@@ -838,8 +838,8 @@ export default function UrbanStayPage() {
                 </p>
               </details>
               <details className="faq-item fade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120">
+                data-scroll-animate
+                data-scroll-delay="120">
                 <summary>
                   Is Wi-Fi complimentary for all guests?
                   <span className="faq-toggle" aria-hidden="true"></span>
@@ -849,8 +849,8 @@ export default function UrbanStayPage() {
                 </p>
               </details>
               <details className="faq-item fade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120">
+                data-scroll-animate
+                data-scroll-delay="120">
                 <summary>
                   What documents are required at check-in?
                   <span className="faq-toggle" aria-hidden="true"></span>
@@ -861,8 +861,8 @@ export default function UrbanStayPage() {
                 </p>
               </details>
               <details className="faq-item fade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120">
+                data-scroll-animate
+                data-scroll-delay="120">
                 <summary>
                   Are external visitors allowed inside rooms?
                   <span className="faq-toggle" aria-hidden="true"></span>
@@ -874,8 +874,8 @@ export default function UrbanStayPage() {
                 </p>
               </details>
               <details className="faq-item fade-in-bottom"
-              data-scroll-animate
-              data-scroll-delay="120">
+                data-scroll-animate
+                data-scroll-delay="120">
                 <summary>
                   What is the cancellation policy?
                   <span className="faq-toggle" aria-hidden="true"></span>
