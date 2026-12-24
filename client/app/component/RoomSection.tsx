@@ -73,7 +73,7 @@ export default function RoomSection() {
               <span></span> Accommodations
             </p>
             <h2 id="rooms-title">
-              Rooms Crafted&nbsp;
+              Rooms Crafted{" "}
               <em>for Every Stay</em>
             </h2>
           </div>

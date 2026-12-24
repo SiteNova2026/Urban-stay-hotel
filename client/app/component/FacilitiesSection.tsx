@@ -27,7 +27,7 @@ export default function FacilitiesSection() {
               <span></span> Amenities
             </p>
             <h2 id="facilities-title">
-              A Complete&nbsp;
+              A Complete{" "}
               <em>Living Experience</em>
             </h2>
           </div>

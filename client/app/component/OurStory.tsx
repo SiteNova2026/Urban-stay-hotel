@@ -29,7 +29,7 @@ export default function OurStory() {
             <span></span> Our story
           </p>
           <h2 id="story-title">
-            Where Madurai&apos;s &nbsp;
+            Where Madurai&apos;s{" "}
             <em>Soul Meets</em>
             <br />
             Your Comfort
