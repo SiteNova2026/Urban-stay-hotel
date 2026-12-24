@@ -34,7 +34,6 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/pdfkit": "^0.17.7",
     "@types/pg": "^8.23.1",
