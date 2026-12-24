@@ -27,7 +27,7 @@ export default function ContactSection() {
             <span></span> Get in touch
           </p>
           <h2 id="contact-title">
-            Reserve Your
+            Reserve Your&nbsp;
             <em>Room Today</em>
           </h2>
           <dl className="contact-list">

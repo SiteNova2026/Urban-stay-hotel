@@ -9,7 +9,7 @@ export default function GallerySection() {
         <div className="gallery-heading">
           <div>
             <p
-              className="gallery-kickerfade-in-bottom"
+              className="gallery-kicker fade-in-bottom"
               data-scroll-animate
               data-scroll-delay="120"
             >
