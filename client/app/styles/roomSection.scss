@@ -23,6 +23,8 @@
         @media screen and (max-width:768px) {
             align-items: unset;
             flex-direction: column;
+              gap: 22px;
+             margin-bottom: 22px;
             p{
                 width: unset;
                 text-align: left;

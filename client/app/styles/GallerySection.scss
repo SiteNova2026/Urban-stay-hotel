@@ -19,6 +19,8 @@
         @media screen and (max-width:768px) {
             align-items: unset !important;
             flex-direction: column !important;
+              gap: 22px;
+             margin-bottom: 22px;
 
             p {
                 width: unset !important;
