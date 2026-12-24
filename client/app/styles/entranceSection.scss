@@ -57,7 +57,7 @@
         margin-inline: -5px;
     }
 
-    .entrance h1 {
+    h1 {
         margin-top: 27px;
         font-family: Georgia, "Times New Roman", serif;
         font-size: var(--font64);
@@ -66,13 +66,13 @@
         text-transform: uppercase;
         color: var(--white);
         text-shadow: 0 2px 2px rgb(0 0 0 / 40%);
-    }
 
-    .entrance h1 em {
-        color: gold;
-        font-size: 0.96em;
-        font-weight: 400;
-        text-transform: none;
+        em {
+            color: gold;
+            font-size: 0.96em;
+            font-weight: 400;
+            text-transform: none;
+        }
     }
 
     .entrance-tagline {
