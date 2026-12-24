@@ -440,7 +440,7 @@ a {
   overflow: hidden;
   isolation: isolate;
   background: rgb(245 230 204 / 94%);
-  color: var(--white);
+  color: var(--black);
   background: url(/images/urban_stay_entrance_two.png);
 
   @media (min-width: 768px) {
@@ -500,6 +500,7 @@ a {
   font-weight: 400;
   line-height: 0.94;
   text-transform: uppercase;
+  color:var(--white);
   text-shadow: 0 2px 2px rgb(0 0 0 / 40%);
 }
 
@@ -551,13 +552,13 @@ a {
 
 .primary-action {
   background: gold;
-  color: var(--white);
+  color: var(--black);
   font-weight: 700;
 }
 
 .secondary-action {
   border: 3px solid gold;
-  color: var(--white);
+  color: var(--black);
 }
 
 .availability {
@@ -620,7 +621,7 @@ a {
 }
 
 .availability strong {
-  color: var(--white);
+  color: var(--black);
   font-size: var(--font9);
   font-weight: 600;
   white-space: nowrap;
