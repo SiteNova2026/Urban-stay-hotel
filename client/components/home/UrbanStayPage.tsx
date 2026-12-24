@@ -89,8 +89,8 @@ export default function UrbanStayPage() {
         <RoomSection/>
         <PromiseSection/>
         <FacilitiesSection/>
-        <GallerySection/>
         <GuidelinesSection/>
+        <GallerySection/>
         <FaqSection/>
         <ContactSection/>        
       </main>
