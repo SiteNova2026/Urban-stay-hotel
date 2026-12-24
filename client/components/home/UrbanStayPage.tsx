@@ -90,7 +90,6 @@ export default function UrbanStayPage() {
         <PromiseSection/>
         <FacilitiesSection/>
         <GallerySection/>
-        <GallerySection/>
         <GuidelinesSection/>
         <FaqSection/>
         <ContactSection/>        
