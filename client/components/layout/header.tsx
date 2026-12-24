@@ -107,7 +107,7 @@ export default function Header() {
               })}
             </ul>
           </nav>
-          <a className="book-button" href="https://reservations.hotel-spider.com/03u6a0aa2bacc540">
+          <a className="book-button brown-btn-glow" href="https://reservations.hotel-spider.com/03u6a0aa2bacc540">
             Book now
           </a>
         </div>

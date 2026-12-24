@@ -88,7 +88,7 @@ export default function ContactSection() {
               </dd>
             </div>
           </dl>
-          <a className="whatsapp-button">Reserve via WhatsApp</a>
+          <a className="whatsapp-button brown-btn-glow">Reserve via WhatsApp</a>
         </div>
       </div>
     </section>

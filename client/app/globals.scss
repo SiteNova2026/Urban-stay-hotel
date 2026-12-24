@@ -2624,3 +2624,26 @@ svg {
     padding-block: 12px;
   }
 }
+
+.brown-btn-glow {
+  position: relative; 
+  overflow: hidden; 
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: -65%;
+    width: 42%;
+    background: linear-gradient(100deg, #0000, #ffe7a7c7, #0000);
+    transform: skewX(-20deg);
+    pointer-events: none;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    animation: room-image-shine 850ms ease-out;
+  }
+}
+

@@ -40,7 +40,7 @@ export default function EntranceSection() {
           <div className="entrance-actions-wrapper">
             <div className="entrance-actions">
               <a
-                className="primary-action fade-in-bottom"
+                className="primary-action fade-in-bottom brown-btn-glow"
                 data-scroll-animate
                 data-scroll-delay="540"
                 href="#contact"
