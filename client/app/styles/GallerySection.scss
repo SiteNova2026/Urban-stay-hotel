@@ -15,6 +15,17 @@
         justify-content: space-between;
         gap: 32px;
         margin-bottom: 28px;
+
+        @media screen and (max-width:768px) {
+            align-items: unset !important;
+            flex-direction: column !important;
+
+            p {
+                width: unset !important;
+                text-align: left !important;
+                max-width: unset !important;
+            }
+        }
     }
 
     .gallery-kicker {
@@ -25,7 +36,7 @@
         font-size: var(--font10-5);
         letter-spacing: 0.22em;
         text-transform: uppercase;
-         color:var(--brown);
+        color: var(--brown);
     }
 
     .gallery-kicker span {
