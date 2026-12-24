@@ -1,3 +1,5 @@
+import '../styles/FaqSection.scss';
+
 export default function FaqSection() {
   return (
     <section className="faq-section" id="faq" aria-labelledby="faq-title">

@@ -1,3 +1,4 @@
+import '../styles/guideline.scss';
 export default function GuidelinesSection() {
   return (
     <section className="guidelines-section" aria-labelledby="guidelines-title">

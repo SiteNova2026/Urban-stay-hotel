@@ -1,5 +1,6 @@
 import { width } from "pdfkit/js/page";
 import contact from "../../utils/json/contact.json";
+import '../styles/ContactSection.scss';
 export default function ContactSection() {
   return (
     <section

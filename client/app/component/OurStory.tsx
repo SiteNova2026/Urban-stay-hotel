@@ -1,3 +1,4 @@
+import '../styles/storySection.scss';
 export default function OurStory() {
   return (
     <section className="our-story" id="about" aria-labelledby="story-title">

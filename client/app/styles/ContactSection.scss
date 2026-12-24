@@ -1,0 +1,195 @@
+.contact-section {
+    display: grid;
+    min-height: 480px;
+    grid-template-columns: 1fr 1fr;
+    color: var(--ink-strong);
+    max-width: 1200px;
+    margin-inline: auto;
+    gap: 40px;
+    margin: 40px auto;
+
+    @media screen and (max-width:768px) {
+        margin: 20px auto;
+        gap: 20px
+    }
+
+    .contact-map {
+        position: relative;
+        min-height: 480px;
+        background: #e7e8e1;
+    }
+
+    .contact-map iframe {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        inset: 0;
+    }
+
+    .map-card {
+        position: absolute;
+        right: 4%;
+        bottom: 14%;
+        left: 4%;
+        max-width: 510px;
+        padding: 24px 26px;
+        background: #fff4d1;
+        box-shadow: 0 8px 24px rgb(32 38 66 / 10%);
+    }
+
+    .map-card h3 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: var(--font16);
+        font-weight: 400;
+    }
+
+    .map-card p {
+        margin-top: 12px;
+        color: #778097;
+        font-size: var(--font10-5);
+        line-height: 1.8;
+    }
+
+    .map-card>a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        font-size: var(--font10-5);
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .contact-content {
+        display: flex;
+        align-items: center;
+        padding: 50px clamp(28px, 5vw, 64px);
+        background: #faf7f0;
+        border-radius: 8px;
+        border: 1px solid var(--line-warm);
+        ;
+        box-shadow: 0 8px 24px rgb(32 38 66 / 10%);
+    }
+
+    .contact-map {
+        overflow: hidden;
+        border-radius: 7px;
+    }
+
+    .contact-map iframe {
+        display: block;
+        border: 0;
+    }
+
+    .contact-details {
+        width: min(100%, 430px);
+    }
+
+    .contact-kicker {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: var(--font10-5);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+    }
+
+    .contact-kicker span {
+        width: 30px;
+        height: 1px;
+        background: var(--brown);
+    }
+
+    .contact-content h2 {
+        margin-top: 22px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: var(--font34);
+        font-weight: 400;
+        line-height: 1.3;
+    }
+
+    .contact-content h2 em {
+        font-weight: 400;
+        color: var(--brown-hover);
+    }
+
+    .contact-list {
+        display: grid;
+        gap: 16px;
+        margin-top: 27px;
+    }
+
+    .contact-row {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+    }
+
+    .contact-icon {
+        display: grid;
+        width: 27px;
+        height: 27px;
+        place-items: center;
+        border: 1px solid var(--line-warm);
+        color: var(--brown);
+        font-family: Arial, sans-serif;
+        font-size: var(--font13);
+        font-style: normal;
+    }
+
+    .whatsapp-icon {
+        border-color: #dde0a8;
+        color: var(--brown);
+    }
+
+    svg {
+        fill: var(--brown);
+    }
+
+    .contact-row dd {
+        min-width: 0;
+    }
+
+    .contact-row dd>span {
+        display: block;
+        color: var(--faint-text);
+        font-size: var(--font9);
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .contact-row dd>p,
+    .contact-row dd>a {
+        color: #35415a;
+        font-size: var(--font10-5);
+        line-height: 1.65;
+    }
+
+    .contact-row dd>.whatsapp-link {
+        color: var(--brown);
+    }
+
+    .whatsapp-button {
+        display: inline-flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: center;
+        margin-top: 28px;
+        padding: 0 22px;
+        background: var(--brown);
+        color: var(--white);
+        font-size: var(--font10-5);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        transition: background-color 160ms ease;
+    }
+
+    .whatsapp-button:hover,
+    .whatsapp-button:focus-visible {
+        background: var(--brown-hover);
+    }
+}

@@ -1,3 +1,4 @@
+import '../styles/GallerySection.scss';
 export default function GallerySection() {
   return (
     <section

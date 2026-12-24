@@ -1,0 +1,193 @@
+.entrance {
+    position: relative;
+    display: flex;
+    min-height: max(500px, min(760px, calc(100svh - 95px)));
+    overflow: hidden;
+    isolation: isolate;
+    background: rgb(245 230 204 / 94%);
+    color: var(--black);
+    background: url(/images/urban_stay_entrance_two.png);
+
+    @media (min-width: 768px) {
+        padding: 40px 24px 30px;
+    }
+
+    .entrance-inner {
+        width: 100%;
+        max-width: 1200px;
+        margin: auto;
+        padding-block: 40px 68px;
+    }
+
+    .entrance-copy {
+        max-width: 410px;
+    }
+
+    .entrance-kicker {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: gold;
+        font-size: var(--font12);
+        font-weight: 600;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        text-shadow: -2px 3px 14px rgba(0, 0, 0, 0.49);
+
+        @media (max-width: 768px) {
+            font-size: var(--font10-5);
+        }
+    }
+
+    .entrance-actions-wrapper {
+        display: flex;
+        flex-direction: column;
+        width: 350px;
+        gap: 12px;
+    }
+
+    .entrance-kicker>span:first-child,
+    .entrance-kicker>span:last-child {
+        width: 30px;
+        height: 1px;
+        background: white;
+    }
+
+    .kicker-dot {
+        margin-inline: -5px;
+    }
+
+    .entrance h1 {
+        margin-top: 27px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: var(--font64);
+        font-weight: 400;
+        line-height: 0.94;
+        text-transform: uppercase;
+        color: var(--white);
+        text-shadow: 0 2px 2px rgb(0 0 0 / 40%);
+    }
+
+    .entrance h1 em {
+        color: gold;
+        font-size: 0.96em;
+        font-weight: 400;
+        text-transform: none;
+    }
+
+    .entrance-tagline {
+        margin-top: 17px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: var(--font20);
+        font-style: italic;
+        text-shadow: -2px 3px 14px rgba(0, 0, 0, 0.49);
+    }
+
+    .entrance-description {
+        max-width: 390px;
+        margin-top: 26px;
+        font-size: var(--font13);
+        line-height: 1.75;
+        text-shadow: -2px 3px 14px rgba(0, 0, 0, 0.49);
+    }
+
+    .entrance-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+    }
+
+    .primary-action,
+    .secondary-action {
+        display: inline-flex;
+        min-width: 146px;
+        min-height: 41px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 18px;
+        font-size: var(--font10-5);
+        letter-spacing: 0.12em;
+        text-align: center;
+        text-transform: uppercase;
+        transition: background-color 160ms ease, border-color 160ms ease;
+        border-radius: 8px;
+    }
+
+    .primary-action {
+        background: gold;
+        color: var(--black);
+        font-weight: 700;
+    }
+
+    .secondary-action {
+        border: 3px solid gold;
+        color: var(--black);
+    }
+
+    .availability {
+        display: flex;
+        flex-wrap: wrap;
+        width: fit-content;
+        align-items: center;
+        padding: 10px;
+        margin-top: 32px;
+        border: 1px solid rgb(255 255 255 / 24%);
+        border-radius: 8px;
+        background: rgba(var(--brown), 0.6);
+        box-shadow: 0 18px 36px rgb(30 11 7 / 28%);
+        backdrop-filter: blur(8px);
+    }
+
+    .availability-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 18px;
+    }
+
+    .availability-item:first-child {
+        padding-left: 8px;
+    }
+
+    .availability-item:not(:last-child) {
+        border-right: 1px solid rgb(255 255 255 / 18%);
+
+        @media (max-width: 768px) {
+            border-right: 2px solid rgb(255 255 255 / 18%);
+        }
+    }
+
+    .availability-item svg {
+        width: 22px;
+        height: 22px;
+        flex: 0 0 auto;
+        fill: none;
+        stroke: gold;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .availability-item p {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .availability span {
+        color: gold;
+        font-size: var(--font9);
+        letter-spacing: 0.19em;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+
+    .availability strong {
+        color: var(--black);
+        font-size: var(--font9);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+}

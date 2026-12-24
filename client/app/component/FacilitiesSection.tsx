@@ -12,6 +12,7 @@ import {
   Wind,
   Zap,
 } from "lucide-react";
+import "../styles/FacilitiesSection.scss";
 export default function FacilitiesSection() {
   return (
     <section

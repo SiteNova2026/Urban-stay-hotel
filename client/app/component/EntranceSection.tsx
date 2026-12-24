@@ -1,3 +1,4 @@
+import '../styles/entranceSection.scss';
 export default function EntranceSection() {
   return (
     <section className="entrance" id="home" aria-labelledby="entrance-title">

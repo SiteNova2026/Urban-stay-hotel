@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import '../styles/roomSection.scss';
 const tabs = [
   ["all", "All rooms"],
   ["deluxe", "Deluxe"],
