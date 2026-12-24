@@ -691,7 +691,7 @@ a {
   }
 
   .entrance-inner {
-    width: min(100% - 40px, 904px);
+    width: min(100% - 40px, 904px) !important;
     padding-block: 44px 72px;
   }
 
@@ -856,7 +856,7 @@ a {
   }
 
   .entrance-inner {
-    width: min(100% - 36px, 904px);
+    width: min(100% - 36px, 904px) !important;
     padding-block: 40px 70px;
   }
 
