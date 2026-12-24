@@ -702,6 +702,7 @@ a {
   .story-layout {
     grid-template-columns: 1fr;
     gap: 42px;
+    grid-template-columns: auto !important;
   }
 
   .story-photos {
@@ -727,10 +728,12 @@ a {
 
   .room-feature {
     grid-template-columns: 1fr;
+    grid-template-columns: auto !important;
   }
 
   .room-feature-reverse .room-photo {
     order: -1;
+
   }
 
   .room-feature-reverse .room-image-wrap {
@@ -740,11 +743,13 @@ a {
   .room-image-wrap {
     min-height: 0;
     aspect-ratio: 1.35;
+    max-width: stretch !important;
   }
 
   .room-photo {
     height: 100%;
     min-height: 0;
+
   }
 
   .room-booking-row {
@@ -754,16 +759,19 @@ a {
 
   .promise-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: auto !important;
   }
 
   .facilities-heading {
     grid-template-columns: 1fr 1fr;
     gap: 28px;
     margin-bottom: 36px;
+    grid-template-columns: auto !important;
   }
 
   .facilities-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: auto !important;
   }
 
   .facilities-list li:not(:nth-child(3n)) {
@@ -776,6 +784,7 @@ a {
 
   .contact-section {
     grid-template-columns: 1fr;
+    grid-template-columns: auto !important;
   }
 
   .contact-map {
@@ -945,8 +954,11 @@ a {
     aspect-ratio: 1.1;
   }
 
-  .room-details h3 {
-    font-size: var(--font27);
+  .room-details {
+    padding: 20px !important;
+    h3 {
+      font-size: var(--font27);
+    }
   }
 
   .promise-section {
@@ -1061,6 +1073,7 @@ a {
 
   .guidelines-grid {
     grid-template-columns: 1fr;
+    grid-template-columns: auto !important;
     gap: 12px;
   }
 
