@@ -78,6 +78,7 @@
         font-size: var(--font10-5);
         letter-spacing: 0.22em;
         text-transform: uppercase;
+        color: var(--brown);
     }
 
     .story-kicker span {
@@ -154,6 +155,12 @@
         justify-content: center;
         gap: 3px;
         text-align: center;
+
+        &:hover {
+            dt {
+                color: var(--brown);
+            }
+        }
     }
 
     .story-stats>div+div {

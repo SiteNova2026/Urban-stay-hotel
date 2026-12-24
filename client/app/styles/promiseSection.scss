@@ -17,12 +17,13 @@
         font-size: var(--font10-5);
         letter-spacing: 0.22em;
         text-transform: uppercase;
+        color:var(--brown);
     }
 
     .promise-kicker span {
         width: 30px;
         height: 1px;
-        background: #75809a;
+        background: var(--brown);
     }
 
     .promise-inner>h2 {
