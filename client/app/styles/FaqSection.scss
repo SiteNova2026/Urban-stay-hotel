@@ -9,6 +9,34 @@
     }
 
     .faq-inner>h2 {
+        margin-top: 17px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: var(--font38);
+        font-weight: 400;
+    }
+
+    .faq-kicker span {
+        width: 30px;
+        height: 1px;
+        background: var(--brown);
+    }
+
+    .faq-kicker {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: var(--font10-5);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+    }
+
+    .faq-inner>h2 em {
+        font-weight: 400;
+        color: var(--brown-hover);
+    }
+
+    .faq-inner>h2 {
         margin-bottom: 48px;
         text-align: center;
     }

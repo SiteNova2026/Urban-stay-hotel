@@ -10,8 +10,7 @@
     text-align: center;
   }
 
-  .guidelines-kicker,
-  .faq-kicker {
+  .guidelines-kicker {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -21,23 +20,20 @@
     text-transform: uppercase;
   }
 
-  .guidelines-kicker span,
-  .faq-kicker span {
+  .guidelines-kicker span {
     width: 30px;
     height: 1px;
     background: var(--brown);
   }
 
-  .guidelines-inner>h2,
-  .faq-inner>h2 {
+  .guidelines-inner>h2{
     margin-top: 17px;
     font-family: Georgia, "Times New Roman", serif;
     font-size: var(--font38);
     font-weight: 400;
   }
 
-  .guidelines-inner>h2 em,
-  .faq-inner>h2 em {
+  .guidelines-inner>h2 em{
     font-weight: 400;
     color: var(--brown-hover);
   }

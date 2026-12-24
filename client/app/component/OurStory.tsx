@@ -1,4 +1,5 @@
 import '../styles/storySection.scss';
+import StoryStats from './StoryStats';
 export default function OurStory() {
   return (
     <section className="our-story" id="about" aria-labelledby="story-title">
@@ -53,24 +54,7 @@ export default function OurStory() {
             <li>Long-term stays</li>
             <li>Safe &amp; secure</li>
           </ul>
-          <dl className="story-stats">
-            <div>
-              <dt>27</dt>
-              <dd>Rooms</dd>
-            </div>
-            <div>
-              <dt>3</dt>
-              <dd>Floors</dd>
-            </div>
-            <div>
-              <dt>24 / 7</dt>
-              <dd>Front desk</dd>
-            </div>
-            <div>
-              <dt>100%</dt>
-              <dd>CCTV coverage</dd>
-            </div>
-          </dl>
+         <StoryStats/>
         </div>
       </div>
     </section>
