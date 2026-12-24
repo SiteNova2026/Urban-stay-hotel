@@ -1086,6 +1086,40 @@ a {
     animation: none;
   }
 }
+.room-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 30px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-warm);
+  overflow-x: auto;
+}
+
+.room-tabs button {
+  flex: 0 0 auto;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted-text);
+  font-family: inherit;
+  font-size: var(--font10-5);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.room-tabs button:hover {
+  color: var(--ink-strong);
+}
+
+.room-tabs button[aria-pressed="true"] {
+  border-color: #e3d5b8;
+  background: #fbfaf7;
+  color: var(--ink-strong);
+  box-shadow: 0 1px 3px rgb(32 38 66 / 8%);
+}
 
 .promise-section {
   padding: 28px 24px;
