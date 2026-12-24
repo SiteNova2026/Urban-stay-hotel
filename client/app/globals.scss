@@ -677,6 +677,7 @@ a {
   box-shadow: 0 5px 16px rgb(32 38 66 / 14%);
   object-fit: cover;
 }
+
 .story-main-photo {
   display: block;
   width: 100%;
@@ -1088,6 +1089,7 @@ a {
     animation: none;
   }
 }
+
 .room-tabs {
   display: flex;
   gap: 8px;
@@ -1594,7 +1596,7 @@ a {
 }
 
 .gallery-heading>p {
- max-width: 350px;
+  max-width: 350px;
   margin-bottom: 4px;
   color: #687187;
   font-size: var(--font11-5);
@@ -1737,16 +1739,18 @@ a {
 
 .faq-item:hover,
 .faq-item:focus-within {
-  summary{
+  summary {
     color: var(--brown-hover);
   }
-  span::before{
+
+  span::before {
     border-color: var(--brown-hover);
   }
 }
 
 .faq-item[open] .faq-toggle {
   background-size: 1px 0;
+
   &::before {
     transform: rotate(45deg);
     border-color: var(--brown);
@@ -1771,6 +1775,8 @@ a {
   grid-template-columns: 1fr 1fr;
   background: #faf7f0;
   color: var(--ink-strong);
+  max-width: 1200px;
+  margin-inline: auto;
 }
 
 .contact-map {
