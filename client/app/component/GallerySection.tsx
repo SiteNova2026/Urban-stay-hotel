@@ -20,8 +20,7 @@ export default function GallerySection() {
               data-scroll-animate
               data-scroll-delay="120"
             >
-              A Glimpse
-              <br />
+              A Glimpse&nbsp;
               <em
                 className="fade-in-bottom"
                 data-scroll-animate
