@@ -1773,10 +1773,11 @@ a {
   display: grid;
   min-height: 480px;
   grid-template-columns: 1fr 1fr;
-  background: #faf7f0;
   color: var(--ink-strong);
   max-width: 1200px;
   margin-inline: auto;
+  gap: 20px;
+  margin-bottom: 20px;
 }
 
 .contact-map {
@@ -1832,6 +1833,7 @@ a {
   display: flex;
   align-items: center;
   padding: 50px clamp(28px, 5vw, 64px);
+  background: #faf7f0;
 }
 
 .contact-details {
@@ -2626,8 +2628,8 @@ svg {
 }
 
 .brown-btn-glow {
-  position: relative; 
-  overflow: hidden; 
+  position: relative;
+  overflow: hidden;
 
   &::after {
     content: "";
@@ -2646,4 +2648,3 @@ svg {
     animation: room-image-shine 850ms ease-out;
   }
 }
-

@@ -111,7 +111,7 @@ export default function UrbanStayPage() {
             in, check in, and let Madurai welcome you.
           </p>
           <div className="final-cta-actions">
-            <a href="https://reservations.hotel-spider.com/03u6a0aa2bacc540">Reserve your room</a>
+            <a href="https://reservations.hotel-spider.com/03u6a0aa2bacc540" className="brown-btn-glow">Reserve your room</a>
             <a href={contact.phoneUrl}>Call us directly</a>
           </div>
         </section>
