@@ -1,3 +1,4 @@
+import { width } from "pdfkit/js/page";
 import contact from "../../utils/json/contact.json";
 export default function ContactSection() {
   return (
@@ -41,7 +42,7 @@ export default function ContactSection() {
               </dt>
               <dd>
                 <span>Address</span>
-                <p>{contact.address}</p>
+                <p style={{ width: '300px' }}>{contact.address}</p>
               </dd>
             </div>
             <div className="contact-row">
