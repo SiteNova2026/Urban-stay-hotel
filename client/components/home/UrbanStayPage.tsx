@@ -13,6 +13,7 @@ import FaqSection from "@/app/component/FaqSection";
 import ContactSection from "@/app/component/ContactSection";
 import Entrance from "@/app/component/EntranceSection";
 import EntranceSection from "@/app/component/EntranceSection";
+import GallerySection from "@/app/component/GallerySection";
 
 export default function UrbanStayPage() {
   const [year, setYear] = useState("");
@@ -88,7 +89,8 @@ export default function UrbanStayPage() {
         <RoomSection/>
         <PromiseSection/>
         <FacilitiesSection/>
-        <GuidelinesSection/>
+        <GallerySection/>
+        <GallerySection/>
         <GuidelinesSection/>
         <FaqSection/>
         <ContactSection/>        

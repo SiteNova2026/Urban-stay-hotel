@@ -59,16 +59,24 @@ const rooms = [
   },
 ];
 
+const BOOKING_URL = "https://reservations.hotel-spider.com/03u6a0aa2bacc540";
+
 export default function RoomSection() {
   const [filter, setFilter] = useState("all");
 
   return (
     <section className="rooms-section" id="rooms" aria-labelledby="rooms-title">
       <div className="rooms-inner">
-        <div className="rooms-heading">
+        <div className="rooms-heading fade-in-bottom" data-scroll-animate data-scroll-delay="120">
           <div>
-            <p className="rooms-kicker"><span></span> Accommodations</p>
-            <h2 id="rooms-title">Rooms Crafted<br /><em>for Every Stay</em></h2>
+            <p className="rooms-kicker">
+              <span></span> Accommodations
+            </p>
+            <h2 id="rooms-title">
+              Rooms Crafted
+              <br />
+              <em>for Every Stay</em>
+            </h2>
           </div>
           <p className="rooms-intro">
             27 rooms across three floors each one clean, secure, and designed to
@@ -85,24 +93,41 @@ export default function RoomSection() {
         </div>
 
         {rooms.map((room, index) => {
-          if (filter !== "all" && filter !== room.id) return null;
-
-          // Every second room has the photo on the right
           const reverse = index % 2 === 1;
-          const photo = <img className="room-photo" src={room.image} alt={room.alt} />;
+          const photo = (
+            <div className="room-image-wrap">
+              <img className="room-photo" src={room.image} alt={room.alt} />
+            </div>
+          );
 
           return (
-            <article key={room.id} className={`room-feature${reverse ? " room-feature-reverse" : ""}`}>
+            <article
+              key={room.id}
+              className={`room-feature${reverse ? " room-feature-reverse" : ""}`}
+              hidden={filter !== "all" && filter !== room.id}
+              data-scroll-animate
+              data-scroll-delay="120"
+            >
               {!reverse && photo}
               <div className="room-details">
-                <p className="room-meta">{room.count} <span>&middot;</span> {room.floor}</p>
+                <p className="room-meta">
+                  {room.count} <span>&middot;</span> {room.floor}
+                </p>
                 <h3>{room.name}</h3>
                 <span className="room-rule" aria-hidden="true"></span>
                 <p className="room-description">{room.description}</p>
                 <ul className="room-amenities">
-                  {room.amenities.map((item) => <li key={item}>{item}</li>)}
+                  {room.amenities.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
                 </ul>
-                <p className="room-note">{room.note}</p>
+                <div className="room-booking-row">
+                  <p className="room-note">{room.note}</p>
+                  <a className="room-reserve-button" href={BOOKING_URL}>
+                    <span>Reserve room</span>
+                    <span aria-hidden="true">&rarr;</span>
+                  </a>
+                </div>
               </div>
               {reverse && photo}
             </article>
