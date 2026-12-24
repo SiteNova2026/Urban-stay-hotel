@@ -58,7 +58,7 @@ async function main() {
             },
         });
 
-        console.log(`Processed: ${room.name}`);
+        console.log(`Processeds: ${room.name}`);
     }
 
     console.log("Room seeding completed.");
